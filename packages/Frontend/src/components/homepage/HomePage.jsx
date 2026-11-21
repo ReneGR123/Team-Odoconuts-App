@@ -12,6 +12,7 @@ function HomePage() {
   const [isPickingLocation, setIsPickingLocation] = useState(false);
   const [pickedLocation, setPickedLocation] = useState(null);
   const [isFavoritesOpen, setIsFavoritesOpen] = useState(false);
+  const [activeTagSlug, setActiveTagSlug] = useState(null);
 
   function closeCreateQuest() {
     setIsCreateQuestOpen(false);

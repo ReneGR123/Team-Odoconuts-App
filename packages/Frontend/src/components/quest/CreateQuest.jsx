@@ -1,6 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createQuest } from "../../services/questService";
 import { uploadQuestPhoto, saveQuestPhoto } from "../../services/photoService";
+import { getTags } from "../../services/tagService";
+import { tagCatalog } from "../tags/tagCatalog";
 
 function CreateQuest({ pickedLocation, onChooseLocation }) {
     const [title, setTitle] = useState("");
@@ -9,12 +11,73 @@ function CreateQuest({ pickedLocation, onChooseLocation }) {
     const [locationName, setLocationName] = useState("");
     const [address, setAddress] = useState("");
     const [photos, setPhotos] = useState([]);
+    const [tags, setTags] = useState([]);
+    const [selectedTagIds, setSelectedTagIds] = useState([]);
+
+    useEffect(() => {
+    async function loadTags() {
+        const data = await getTags();
+        setTags(data);
+    }
+
+    loadTags();
+    }, []);
+
+    function toggleTag(tag) {
+        setSelectedTagIds((currentIds) => {
+            const isSelected = currentIds.includes(tag.id);
+
+            if (isSelected) {
+                return currentIds.filter((id) => id !== tag.id);
+            }
+
+            const findTag = (id) =>
+                tags.find((item) => item.id === id);
+
+            // Only one: Free / $ / $$ / $$$
+            if (tag.category === "price") {
+                return [
+                    ...currentIds.filter(
+                    (id) => findTag(id)?.category !== "price"
+                    ),
+                    tag.id,
+                ];
+            }
+
+            // 24/7 replaces Daytime and Nighttime.
+            if (tag.slug === "open-24-7") {
+                return [
+                    ...currentIds.filter(
+                    (id) => findTag(id)?.category !== "time"
+                    ),
+                    tag.id,
+                ];
+            }
+
+            // Daytime/Nighttime remove 24/7 but can both be chosen.
+            if (tag.category === "time") {
+                return [
+                    ...currentIds.filter(
+                    (id) => findTag(id)?.slug !== "open-24-7"
+                    ),
+                    tag.id,
+                ];
+            }
+
+            return [...currentIds, tag.id];
+        });
+    }
 
     async function handleSubmit(event) {
         event.preventDefault();
 
         if (!pickedLocation) {
             console.error("Please click a location on the map.");
+            return;
+        }
+
+        if (selectedTagIds.length === 0) {
+            console.error("Please select at least one tag.");
             return;
         }
 
@@ -26,7 +89,8 @@ function CreateQuest({ pickedLocation, onChooseLocation }) {
                 locationName,
                 address,
                 latitude: pickedLocation.latitude,
-                longitude: pickedLocation.longitude,            
+                longitude: pickedLocation.longitude,
+                selectedTagIds,            
             });
 
 	      console.log("Quest created!!", newQuest)
@@ -98,6 +162,34 @@ function CreateQuest({ pickedLocation, onChooseLocation }) {
                 onChange={(event) => setAddress(event.target.value)}
                 placeholder="Address"
             />
+
+            <div className="tag-picker">
+                <p>Tags</p>
+
+                <div className="tag-options">
+                    {tags.map((tag) => {
+                        const visualTag = tagCatalog.find(
+                            (item) => item.slug === tag.slug
+                        );
+
+                        const TagIcon = visualTag?.Icon;
+                        const isSelected = selectedTagIds.includes(tag.id);
+
+                        return (
+                            <button
+                                key={tag.id}
+                                type="button"
+                                className={`tag-option ${isSelected ? "selected" : ""}`}
+                                onClick={() => toggleTag(tag)}
+                                style={{ "--tag-color": visualTag?.color }}
+                            >
+                                {TagIcon && <TagIcon size={20} />}
+                                {tag.label}
+                            </button>
+                        );
+                    })}
+                </div>
+            </div>
 
 	    <input 
 	    	type="file"

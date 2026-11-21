@@ -16,10 +16,12 @@ import { favoriteQuest, unfavoriteQuest, getFavoriteQuests } from "../../service
 //photos imports  
 import { getQuestPhotoUrl } from "../../services/photoService"; 
 
+import { tagCatalog } from "../tags/tagCatalog";
+
 // configure the map worker for vite
 setWorkerUrl(workerUrl); 
 
-function QuestMap({isPickingLocation, pickedLocation, onPickLocation }) {
+function QuestMap({isPickingLocation, pickedLocation, onPickLocation, activeTagSlug }) {
 
         const [quests, setQuests] = useState([]);
         const [selectedQuest, setSelectedQuest] = useState(null);
@@ -82,6 +84,14 @@ function QuestMap({isPickingLocation, pickedLocation, onPickLocation }) {
                 loadQuests();
 		loadFavorites(); 
         }, []);
+
+        const visibleQuests = activeTagSlug
+                ? quests.filter((quest) =>
+                                quest.quest_tags?.some(
+                                        (questTag) => questTag.tag?.slug === activeTagSlug
+                                )
+                        )
+                : quests;
         
         return (
                 <Map initialViewState={{ longitude: -120.6596, latitude: 35.2828, zoom: 14 }}
