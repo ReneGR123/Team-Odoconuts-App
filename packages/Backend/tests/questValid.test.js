@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { validateQuestData } from "../src/utils/questValidation.js";
+import { validateQuestData } from "../src/utils/questvalidation.js";
 
 describe("validateQuestData", () => {
    //testing quest cannot have an empty title 
