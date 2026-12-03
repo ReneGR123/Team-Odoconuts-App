@@ -1,5 +1,4 @@
 import { apiRequest } from "./api";
-import { supabase } from "../utils/supabase";
 
 export async function getQuests() {
     return apiRequest("/quests");

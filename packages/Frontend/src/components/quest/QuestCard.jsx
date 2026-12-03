@@ -74,7 +74,7 @@ function QuestCard({ quest, initiallyFavorited = false, onFavoriteChange, editab
       {showDescription && (
 	  <div
 	      className="description-overlay"
-	      onClick={(event) => setShowDescription(false)}
+	      onClick={() => setShowDescription(false)}
 	  >
 	      <div
 	         className="description-popup"

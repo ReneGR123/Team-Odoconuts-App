@@ -6,11 +6,7 @@ export function FriendsTab({ isOpen, onClose}){
     if (!isOpen){
         return null;
     }
-    async function handleAddFriendsClick(){
-    }
-    async function handleFriendsClick(){
 
-    }
     return (
         <div className="friends-overlay" onClick={onClose}>
             <div className="overlay-Bg">

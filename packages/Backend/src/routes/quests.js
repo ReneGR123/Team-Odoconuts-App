@@ -2,7 +2,7 @@ import {Router} from "express";
 import { requireAuth } from "../middleware/requireAuth.js";
 import { supabase } from "../supabase.js";
 import { booleanPointInPolygon } from "@turf/boolean-point-in-polygon";
-import { validateQuestData } from "../utils/questvalidation.js";
+import { validateQuestData } from "../utils/questValidation.js";
 
 const router = Router();
 
