@@ -3,8 +3,9 @@ import { useNavigate } from "react-router-dom";
 import "./TopBar.css";
 import { supabase } from "../../utils/supabase"; 
 import icon from "../../assets/SLAP_icon_white.png";
+import { tagCatalog } from "../tags/tagCatalog";
 
-function TopBar() {
+function TopBar({ activeTagSlug, onTagClick }) {
   const navigate = useNavigate(); 
 
   async function handleProfileClick() {
@@ -34,30 +35,23 @@ function TopBar() {
       </div>
 
       <div className="filter-container">
-        <button className="filter-button">Free</button>
+        {tagCatalog.map((tag) => {
+          const TagIcon = tag.Icon;
+          const isActive = activeTagSlug === tag.slug;
 
-        <button className="filter-button">
-          Outdoorsy
-        </button>
-
-        <button className="filter-button">
-          24HRS
-        </button>
-        <button className="filter-button">
-          Cheap
-        </button>
-        <button className="filter-button">
-          Scenic
-        </button>
-        <button className="filter-button">
-          Short
-        </button>
-        <button className="filter-button">
-          Solo
-        </button>
-        <button className="filter-button">
-          Group
-        </button>
+        return (
+          <button
+            key={tag.slug}
+            type="button"
+            className={`filter-button ${isActive ? "active" : ""}`}
+            onClick={() => onTagClick(isActive ? null : tag.slug)}
+            style={{ "--tag-color": tag.color }}
+          >
+          <TagIcon size={26} />
+            {tag.label}
+          </button>
+        );
+        })}
       </div>
 
       <button className="profile-button" aria-label="Profile" onClick={ handleProfileClick }>

@@ -231,12 +231,12 @@
   border: 2px solid var(--tag-color);
   border-radius: 999px;
 
-  background: rgb(86, 60, 203);
+  background: rgb(255, 255, 255);
   color: var(--tag-color);
   cursor: pointer;
 }
 
 .tag-option.selected {
   background: var(--tag-color);
-  color: rgb(14, 14, 14);
+  color: rgb(255, 255, 255);
 }

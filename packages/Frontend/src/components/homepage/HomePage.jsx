@@ -25,9 +25,13 @@ function HomePage() {
         isPickingLocation={isPickingLocation}
         pickedLocation={pickedLocation}
         onPickLocation={setPickedLocation}
+        activeTagSlug={activeTagSlug}
       />
 
-      <TopBar />
+      <TopBar 
+        activeTagSlug={activeTagSlug}
+        onTagClick={setActiveTagSlug}
+      />
 
       <SideBar
         onCreateQuest={() => {

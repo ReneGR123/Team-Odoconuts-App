@@ -87,7 +87,7 @@ function QuestMap({isPickingLocation, pickedLocation, onPickLocation, activeTagS
 
         const visibleQuests = activeTagSlug
                 ? quests.filter((quest) =>
-                                quest.quest_tags?.some(
+                                quest.questTags?.some(
                                         (questTag) => questTag.tag?.slug === activeTagSlug
                                 )
                         )
@@ -109,13 +109,17 @@ function QuestMap({isPickingLocation, pickedLocation, onPickLocation, activeTagS
                         }}
                 >
 
-                {quests.map((quest) => (
-                        <Marker key={quest.id} longitude={quest.location.longitude} latitude={quest.location.latitude} onClick={(event) => {event.originalEvent.stopPropagation(); setSelectedQuest(quest); }}>
-                                <button type="button" className="quest-marker" >
-                                        ⚔
-                                </button>
-                        </Marker>
-                ))}
+                {visibleQuests.filter((quest) => quest.location).map((quest) => {const visualTag = tagCatalog.find((tag) => tag.slug === quest.primaryTag?.slug); 
+                        const QuestIcon = visualTag?.Icon;
+
+                        return (
+                                <Marker key={quest.id} longitude={quest.location.longitude} latitude={quest.location.latitude} onClick={(event) => {event.originalEvent.stopPropagation(); setSelectedQuest(quest);}}>
+                                        <button type="button" className="quest-marker" style={{ color: visualTag?.color }}>
+                                                {QuestIcon ? <QuestIcon size={22} /> : "⚔"}
+                                        </button>
+                                </Marker>
+                        );
+                        })}
 
                 {isPickingLocation && pickedLocation && (
                         <Marker
@@ -142,6 +146,29 @@ function QuestMap({isPickingLocation, pickedLocation, onPickLocation, activeTagS
 
                                 <h2>{selectedQuest.title}</h2>
                                 <p>{selectedQuest.description}</p>
+                                <div className="quest-tags">
+                                        {selectedQuest.questTags?.map((questTag) => {
+                                        const visualTag = tagCatalog.find(
+                                        (item) => item.slug === questTag.tag?.slug
+                                        );
+
+                                        const TagIcon = visualTag?.Icon;
+
+                                        return (
+                                        <span
+                                                key={questTag.tag?.id}
+                                                className="quest-tag"
+                                                style={{
+                                                borderColor: visualTag?.color,
+                                                color: visualTag?.color,
+                                                }}
+                                        >
+                                                {TagIcon && <TagIcon size={16} />}
+                                                {questTag.tag?.label}
+                                        </span>
+                                        );
+                                        })}
+                                        </div>
                                 {/* <p>⭐ {selectedQuest.rating}</p> */}
                                 <p>⏱ {selectedQuest.estTime} minutes</p>
                                 <p>{selectedQuest.location.address}</p>

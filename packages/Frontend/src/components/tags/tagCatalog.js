@@ -24,9 +24,9 @@ export const tagCatalog = [
   { slug: "nighttime", label: "Nighttime", Icon: Moon, color: "#5969C9", group: "time" },
 
   { slug: "free", label: "Free", Icon: CircleDollarSign, color: "#39A768", group: "price" },
-  { slug: "cost-1", label: "$", Icon: CircleDollarSign, color: "#8CBF62", group: "price" },
-  { slug: "cost-2", label: "$$", Icon: CircleDollarSign, color: "#D6983F", group: "price" },
-  { slug: "cost-3", label: "$$$", Icon: CircleDollarSign, color: "#D15A4A", group: "price" },
+  { slug: "cost-low", label: "$", Icon: CircleDollarSign, color: "#8CBF62", group: "price" },
+  { slug: "cost-mid", label: "$$", Icon: CircleDollarSign, color: "#D6983F", group: "price" },
+  { slug: "cost-high", label: "$$$", Icon: CircleDollarSign, color: "#D15A4A", group: "price" },
 
   { slug: "outdoors", label: "Outdoors", Icon: TentTree, color: "#438E50" },
   { slug: "indoors", label: "Indoors", Icon: House, color: "#6872CB" },

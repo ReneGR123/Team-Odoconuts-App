@@ -10,7 +10,7 @@ const router = Router();
 router.get("/", async (req, res) => {
 const { data, error } = await supabase
         .from("quests")
-        .select(`*, location:locations(*), photos:questPhotos(id, storagePath), primaryTag:tags!quests_primaryTagID_fkey(id, slug, label), quest_tags(tag:tags(id, slug, label))`);
+        .select(`*, location:locations(*), photos:questPhotos(id, storagePath), primaryTag:tags!quests_primaryTagID_fkey(id, slug, label), questTags(tag:tags(id, slug, label))`);
 
     if (error) {
         console.error("Error getting quests:", error);
@@ -105,7 +105,7 @@ router.post("/", requireAuth , async (req, res) => {
 router.get("/mine", requireAuth, async (req, res) => {
   const { data, error } = await supabase
     .from("quests")
-    .select(`*, location:locations(*), photos:questPhotos(id, storagePath), primaryTag:tags!quests_primaryTagID_fkey(id, slug, label), quest_tags(tag:tags(id, slug, label))`);
+    .select(`*, location:locations(*), photos:questPhotos(id, storagePath), primaryTag:tags!quests_primaryTagID_fkey(id, slug, label), questTags(tag:tags(id, slug, label))`)
     .eq("creatorID", req.user.id);
 
   if (error) {
