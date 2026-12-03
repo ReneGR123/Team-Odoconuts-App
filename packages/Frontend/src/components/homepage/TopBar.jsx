@@ -6,7 +6,7 @@ import icon from "../../assets/SLAP_icon_white.png";
 import { useState } from "react"; 
 import { tagCatalog } from "../tags/tagCatalog";
 
-function TopBar({ onSearch, searchResults = [], onSelectQuest }{ activeTagSlug, onTagClick }) {
+function TopBar({ onSearch, searchResults = [], onSelectQuest, activeTagSlug, onTagClick }) {
   const navigate = useNavigate(); 
   const [searchText, setSearchText] = useState(""); 
 

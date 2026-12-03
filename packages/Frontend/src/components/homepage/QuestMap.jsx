@@ -171,14 +171,6 @@ function QuestMap({isPickingLocation, pickedLocation, onPickLocation, activeTagS
                 loadTerritories();
         }, []);
 
-        const visibleQuests = activeTagSlug
-                ? quests.filter((quest) =>
-                                quest.questTags?.some(
-                                        (questTag) => questTag.tag?.slug === activeTagSlug
-                                )
-                        )
-                : quests;
-
 	const filteredQuests = quests.filter((quest) => {
 	  const search = (searchQuery || "").toLowerCase().trim(); 
 
@@ -194,10 +186,18 @@ function QuestMap({isPickingLocation, pickedLocation, onPickLocation, activeTagS
 	  );
 	}); 
         
-        // only the quests in the filtered territory (or all of them if no filter)
-        const visibleQuests = regionFilter
-                ? quests.filter((quest) => quest.territoryID === regionFilter)
-                : quests;
+        const visibleQuests = quests.filter((quest) => {
+                const matchesSelectedTag =
+                        !activeTagSlug ||
+                        quest.questTags?.some(
+                                (questTag) => questTag.tag?.slug === activeTagSlug
+                        );
+
+                const matchesSelectedRegion =
+                        !regionFilter || quest.territoryID === regionFilter;
+
+                return matchesSelectedTag && matchesSelectedRegion;
+        });
 
 	useEffect(() => {
 	  onSearchResults(filteredQuests); 
@@ -252,14 +252,6 @@ function QuestMap({isPickingLocation, pickedLocation, onPickLocation, activeTagS
                         <Layer id="territory-fill" type="fill" paint={{ "fill-color": "#105222", "fill-opacity": 0.2 }} />
                         <Layer id="territory-outline" type="line" paint={{ "line-color": "#000000", "line-width": 2, "line-dasharray": [2, 2] }} />
                 </Source>
-
-                {visibleQuests.map((quest) => (
-                        <Marker key={quest.id} longitude={quest.location.longitude} latitude={quest.location.latitude} onClick={(event) => {event.originalEvent.stopPropagation(); setSelectedQuest(quest); }}>
-                                <button type="button" className="quest-marker" >
-                                        ⚔
-                                </button>
-                        </Marker>
-                ))}
 
                 {isPickingLocation && pickedLocation && (
                         <Marker

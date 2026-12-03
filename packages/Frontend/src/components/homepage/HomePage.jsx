@@ -28,9 +28,9 @@ function HomePage() {
         isPickingLocation={isPickingLocation}
         pickedLocation={pickedLocation}
         onPickLocation={setPickedLocation}
-	searchQuery={searchQuery}
-	onSearchResults={setSearchResults}
-	searchedQuest={searchedQuest}
+        searchQuery={searchQuery}
+        onSearchResults={setSearchResults}
+        searchedQuest={searchedQuest}
         activeTagSlug={activeTagSlug}
       />
 

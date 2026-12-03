@@ -103,7 +103,7 @@ router.post("/", requireAuth , async (req, res) => {
       estTime,
       creatorID: req.user.id,
       locationID: location.id,
-      primaryTagID: tagIds[0],,
+      primaryTagID: tagIds[0],
       territoryID
     })
     .select("*, location:locations(*), territory:territory(id, name)")
@@ -254,7 +254,7 @@ router.delete("/:questID", requireAuth, async (req, res) => {
   }
 
   // completely deleting a quest from the user profile (includes all other tabs) 
-  const { errror: completeDeleteError } = await supabase
+  const { error: completeDeleteError } = await supabase
 	.from("questComplete")
 	.delete()
 	.eq("questID", questID); 
