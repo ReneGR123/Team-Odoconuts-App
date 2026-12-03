@@ -195,13 +195,14 @@
 }
 
 .create-quest-modal {
-  width: min(700px, 90vw);
-  max-height: 90vh;
-  overflow-y: auto;
+  width: min(1050px, 92vw);
+  height: min(650px, 85vh);
+  padding: 0;
+  overflow: hidden;
+  box-sizing: border-box;
 
-  padding: 24px;
   background: white;
-  border-radius: 12px;
+  border-radius: 30px;
 }
 
 .create-quest-backdrop.is-hidden {

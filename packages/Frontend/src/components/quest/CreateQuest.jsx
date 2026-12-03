@@ -78,7 +78,7 @@ function WheelPicker({ label, max, value, onChange }) {
     );
 }
  
-function CreateQuest({ pickedLocation, onClose }) {
+function CreateQuest({ pickedLocation, onChooseLocation, onClose }) {
     const [title, setTitle] = useState("");
     const [description, setDescription] = useState("");
     const [locationName, setLocationName] = useState("");
@@ -180,7 +180,8 @@ function CreateQuest({ pickedLocation, onClose }) {
                 title,
                 description,
                 estTime: totalHours,
-                slaps: slaps,
+                slaps,
+                locationName,
                 latitude: pickedLocation.latitude,
                 longitude: pickedLocation.longitude,
                 selectedTagIds,            
@@ -207,96 +208,9 @@ function CreateQuest({ pickedLocation, onClose }) {
         onClose();
     }
 
+
     return (
-        <form onSubmit={handleSubmit}>
-            <button type="button" onClick={onChooseLocation}>
-                {pickedLocation
-                    ? "Change location on map"
-                    : "Choose location on map"}
-            </button>
-
-            {pickedLocation && (
-                <p>
-                    Selected: {pickedLocation.latitude.toFixed(5)},{" "}
-                    {pickedLocation.longitude.toFixed(5)}
-                </p>
-            )}
-
-            <input
-                value={title}
-                onChange={(event) => setTitle(event.target.value)}
-                placeholder="Quest title"
-            />
-
-            <textarea
-                value={description}
-                onChange={(event) => setDescription(event.target.value)}
-                placeholder="Quest description"
-            />
-
-            <input
-                type="number"
-                value={estTime}
-                onChange={(event) => setEstTime(event.target.value)}
-                placeholder="Estimated time in minutes"
-            />
-
-            <input
-                value={locationName}
-                onChange={(event) => setLocationName(event.target.value)}
-                placeholder="Location name"
-            />
-
-            <input
-                value={address}
-                onChange={(event) => setAddress(event.target.value)}
-                placeholder="Address"
-            />
-
-            <div className="tag-picker">
-                <p>Tags</p>
-
-                <div className="tag-options">
-                    {tags.map((tag) => {
-                        const visualTag = tagCatalog.find(
-                            (item) => item.slug === tag.slug
-                        );
-
-                        const TagIcon = visualTag?.Icon;
-                        const isSelected = selectedTagIds.includes(tag.id);
-
-                        return (
-                            <button
-                                key={tag.id}
-                                type="button"
-                                className={`tag-option ${isSelected ? "selected" : ""}`}
-                                onClick={() => toggleTag(tag)}
-                                style={{ "--tag-color": visualTag?.color }}
-                            >
-                                {TagIcon && <TagIcon size={20} />}
-                                {tag.label}
-                            </button>
-                        );
-                    })}
-                </div>
-            </div>
-
-	    <input 
-	    	type="file"
-	        accent="image/*"
-	        multiple
-	        onChange={(event) => setPhotos(Array.from(event.target.files))}
-	    />
-
-            <button type="submit">Create Quest</button>
-        </form>
-    );
-}
-
-return (
-    <div className="quest-overlay">
-        <div className="overlay-Bg" onClick={onClose}>
-            <div className="quest-container" onClick={(e) => e.stopPropagation()}>
+        <div className="quest-container">
                 <div className="quest-header">
                     <h2>Creating Quest in Region...</h2>
                     <button type="button" onClick={onClose}>
@@ -346,6 +260,19 @@ return (
                         </div>
 
                         <div className="quest-fields">
+                            <button type="button" onClick={onChooseLocation}>
+                                {pickedLocation
+                                    ? "Change location on map"
+                                    : "Choose location on map"}
+                            </button>
+
+                            {pickedLocation && (
+                            <p>
+                                Selected: {pickedLocation.latitude.toFixed(5)},{" "}
+                                {pickedLocation.longitude.toFixed(5)}
+                            </p>
+                            )}
+
                             <input
                                 id="title"
                                 name="title"
@@ -431,6 +358,34 @@ return (
                                     />
                             </fieldset>  
 
+                            <fieldset className="tag-picker">
+                                <legend>Tags</legend>
+
+                                <div className="tag-options">
+                                    {tags.map((tag) => {
+                                    const visualTag = tagCatalog.find(
+                                        (item) => item.slug === tag.slug
+                                    );
+
+                                    const TagIcon = visualTag?.Icon;
+                                    const isSelected = selectedTagIds.includes(tag.id);
+
+                                    return (
+                                        <button
+                                        key={tag.id}
+                                        type="button"
+                                        className={`tag-option ${isSelected ? "selected" : ""}`}
+                                        onClick={() => toggleTag(tag)}
+                                        style={{ "--tag-color": visualTag?.color }}
+                                        >
+                                        {TagIcon && <TagIcon size={20} />}
+                                        {tag.label}
+                                        </button>
+                                    );
+                                    })}
+                                </div>
+                            </fieldset>
+
                             <div>
                                 <label htmlFor="locationName">
                                     Where exactly? 
@@ -466,7 +421,7 @@ return (
                     </div>
                 </form>
             </div>
-        </div>
-    </div>
-)};
+    );
+}
+
 export default CreateQuest;
