@@ -11,11 +11,11 @@ export function findTerritoryForLocation(
   };
 
   for (const territory of territories) {
-    if (!territory.boundry) {
+    if (!territory.boundary) {
       continue;
     }
 
-    if (booleanPointInPolygon(point, territory.boundry)) {
+    if (booleanPointInPolygon(point, territory.boundary)) {
       return territory.id;
     }
   }

@@ -36,7 +36,7 @@ function QuestMap({isPickingLocation, pickedLocation, onPickLocation, activeTagS
         const features = territories.map((territory) => ({
                 type: "Feature",
                 properties: { id: territory.id, name: territory.name },
-                geometry: territory.boundry,
+                geometry: territory.boundary,
         }));
 
         const territoryGeoJSON = {
@@ -45,7 +45,7 @@ function QuestMap({isPickingLocation, pickedLocation, onPickLocation, activeTagS
         };
 
         // name of the filtered territory, for the overlay header
-        const filteredRegionName = territories.find((territory) => territory.id === regionFilter)?.name;
+        const filteredRegionName = territories.find((territory) => String(territory.id) === String(regionFilter))?.name;
 
         function handleRegionClick(territory) {
                 setRegionFilter(territory.id);
@@ -194,7 +194,7 @@ function QuestMap({isPickingLocation, pickedLocation, onPickLocation, activeTagS
                         );
 
                 const matchesSelectedRegion =
-                        !regionFilter || quest.territoryID === regionFilter;
+                        !regionFilter || String(quest.territoryID) === String(regionFilter);
 
                 return matchesSelectedTag && matchesSelectedRegion;
         });
@@ -222,7 +222,7 @@ function QuestMap({isPickingLocation, pickedLocation, onPickLocation, activeTagS
 
         return (
                 <>
-                <Map ref={mapRef} initialViewState={{ longitude: -120.6596, latitude: 35.2828, zoom: 14 }}
+                <Map ref={mapRef} interactiveLayerIds={["territory-fill"]} initialViewState={{ longitude: -120.6596, latitude: 35.2828, zoom: 14 }}
                         style={{ width: "100vw", height: "100vh" }} 
                         mapStyle="https://tiles.openfreemap.org/styles/liberty" 
                         onClick={(event) => {
@@ -233,8 +233,19 @@ function QuestMap({isPickingLocation, pickedLocation, onPickLocation, activeTagS
                                         });
                                         return;
                                 }
+
+                                const clickedTerritory = event.features?.find(
+                                        (feature) => feature.layer?.id === "territory-fill"
+                                );
+
+                                if (clickedTerritory) {
+                                        setRegionFilter(clickedTerritory.properties.id);
+                                        setSelectedQuest(null);
+                                return;
+                                }
+
                                 setSelectedQuest(null);
-                        }}
+                                }}
                 >
 
                 {visibleQuests.filter((quest) => quest.location).map((quest) => {const visualTag = tagCatalog.find((tag) => tag.slug === quest.primaryTag?.slug); 

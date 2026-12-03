@@ -7,7 +7,7 @@ describe("findTerritoryForLocation", () => {
     const territories = [
       {
         id: "territory-1",
-        boundry: {
+        boundary: {
           type: "Polygon",
           coordinates: [
             [
@@ -35,7 +35,7 @@ describe("findTerritoryForLocation", () => {
 	  const territories = [
 		  {
 		       id: "territory-1", 
-		       boundry: {
+		       boundary: {
 		            type: "polygon", 
 			    coordinates: [
 				    [

@@ -37,7 +37,7 @@ router.post("/", requireAuth , async (req, res) => {
 
     const {data : territories, error : territoryError} = await supabase
     .from("territory")
-    .select("id, boundry");
+    .select("id, boundary");
 
 
     if (territoryError) {
@@ -52,11 +52,11 @@ router.post("/", requireAuth , async (req, res) => {
     };
 
     for (const territory of territories) {
-      if(!territory.boundry) {
-        continue; // Skip if boundry is null
+      if(!territory.boundary) {
+        continue; // Skip if boundary is null
       }
 
-    if (booleanPointInPolygon(point, territory.boundry)) {
+    if (booleanPointInPolygon(point, territory.boundary)) {
         territoryID = territory.id;
         break;
     }
