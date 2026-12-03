@@ -75,7 +75,8 @@ function WheelPicker({ label, max, value, onChange }) {
         </div>
     );
 }
-function CreateQuest({ pickedLocation, onChooseLocation, onClose }) {
+ 
+function CreateQuest({ pickedLocation, onClose }) {
     const [title, setTitle] = useState("");
     const [description, setDescription] = useState("");
     const [locationName, setLocationName] = useState("");
@@ -91,25 +92,13 @@ function CreateQuest({ pickedLocation, onChooseLocation, onClose }) {
     const [photoPreview, setPhotoPreview] = useState(null);
 
     useEffect(() => {
-        if (!photos[0]) {
-            setPhotoPreview(null);
-            return;
-        }
+	    return () => {
+		    if (photoPreview) {
+			    URL.revokeObjectURL(photoPreview); 
+		    }
+	    }; 
+    }, [photoPreview]); 
 
-        const url = URL.createObjectURL(photos[0]);
-        setPhotoPreview(url);
-
-        return () => URL.revokeObjectURL(url);
-    }, [photos]);
-
-    function handleDurationChange(event) {
-        const { name, value } = event.target;
-
-        setDuration((current) => ({
-            ...current,
-            [name]: Number(value),
-        }));
-    }
 
     async function handleSubmit(event) {
         event.preventDefault();
@@ -141,7 +130,7 @@ function CreateQuest({ pickedLocation, onChooseLocation, onClose }) {
 		    newQuest.id, photo
 		); 
 
-	    const savedPhoto = await saveQuestPhoto(
+	    await saveQuestPhoto(
 	        newQuest.id, 
 		storagePath
 	    ); 
@@ -173,9 +162,17 @@ return (
                                 type="file"
                                 accept="image/*"
                                 multiple
-                                onChange={(event) =>
-                                    setPhotos(Array.from(event.target.files))
-                                }
+                                onChange={(event) => {
+                                    const selectedPhotos = Array.from(event.target.files); 
+				    
+				    setPhotos(selectedPhotos); 
+
+				    if (selectedPhotos.length > 0) {
+					    setPhotoPreview(URL.createObjectURL(selectedPhotos[0])); 
+				    } else {
+					    setPhotoPreview(null); 
+				    } 
+				}}
                             />
 
                             {photoPreview && (
