@@ -30,6 +30,9 @@ jobs:
         run: npm run lint
 
       - name: Test backend
+        env: 
+           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
         run: npm test
 
   frontend:
@@ -60,4 +63,7 @@ jobs:
         run: npm run lint
 
       - name: Test frontend
+        env: 
+           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }} 
+           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
         run: npm test -- --run
