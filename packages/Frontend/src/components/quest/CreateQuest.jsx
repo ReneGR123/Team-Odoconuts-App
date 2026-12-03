@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { createQuest } from "../../services/questService";
 import "./CreateQuest.css"
 import { uploadQuestPhoto, saveQuestPhoto } from "../../services/photoService";
+import { getTags } from "../../services/tagService";
+import { tagCatalog } from "../tags/tagCatalog";
 import defaultSlap from "../../assets/Hand-Default.svg";
 import RatedSlap from "../../assets/Hand-Rated.svg";
 
@@ -76,11 +78,67 @@ function WheelPicker({ label, max, value, onChange }) {
     );
 }
  
-function CreateQuest({ pickedLocation, onClose }) {
+function CreateQuest({ pickedLocation, onChooseLocation, onClose }) {
     const [title, setTitle] = useState("");
     const [description, setDescription] = useState("");
     const [locationName, setLocationName] = useState("");
     const [photos, setPhotos] = useState([]);
+    const [tags, setTags] = useState([]);
+    const [selectedTagIds, setSelectedTagIds] = useState([]);
+
+    useEffect(() => {
+    async function loadTags() {
+        const data = await getTags();
+        setTags(data);
+    }
+
+    loadTags();
+    }, []);
+
+    function toggleTag(tag) {
+        setSelectedTagIds((currentIds) => {
+            const isSelected = currentIds.includes(tag.id);
+
+            if (isSelected) {
+                return currentIds.filter((id) => id !== tag.id);
+            }
+
+            const findTag = (id) =>
+                tags.find((item) => item.id === id);
+
+            // Only one: Free / $ / $$ / $$$
+            if (tag.category === "price") {
+                return [
+                    ...currentIds.filter(
+                    (id) => findTag(id)?.category !== "price"
+                    ),
+                    tag.id,
+                ];
+            }
+
+            // 24/7 replaces Daytime and Nighttime.
+            if (tag.slug === "open-24-7") {
+                return [
+                    ...currentIds.filter(
+                    (id) => findTag(id)?.category !== "time"
+                    ),
+                    tag.id,
+                ];
+            }
+
+            // Daytime/Nighttime remove 24/7 but can both be chosen.
+            if (tag.category === "time") {
+                return [
+                    ...currentIds.filter(
+                    (id) => findTag(id)?.slug !== "open-24-7"
+                    ),
+                    tag.id,
+                ];
+            }
+
+            return [...currentIds, tag.id];
+        });
+    }
     const [slaps, setSlaps] = useState(null);
     const [duration, setDuration] = useState({
         days: 0,
@@ -107,6 +165,11 @@ function CreateQuest({ pickedLocation, onClose }) {
             console.error("Please click a location on the map.");
             return;
         }
+
+        if (selectedTagIds.length === 0) {
+            console.error("Please select at least one tag.");
+            return;
+        }
         const totalHours =
             duration.days * 24 +
             duration.hours +
@@ -117,9 +180,11 @@ function CreateQuest({ pickedLocation, onClose }) {
                 title,
                 description,
                 estTime: totalHours,
-                slaps: slaps,
+                slaps,
+                locationName,
                 latitude: pickedLocation.latitude,
-                longitude: pickedLocation.longitude,            
+                longitude: pickedLocation.longitude,
+                selectedTagIds,            
             });
 
 	    
@@ -142,10 +207,10 @@ function CreateQuest({ pickedLocation, onClose }) {
         }
         onClose();
     }
-return (
-    <div className="quest-overlay">
-        <div className="overlay-Bg" onClick={onClose}>
-            <div className="quest-container" onClick={(e) => e.stopPropagation()}>
+
+
+    return (
+        <div className="quest-container">
                 <div className="quest-header">
                     <h2>Creating Quest in Region...</h2>
                     <button type="button" onClick={onClose}>
@@ -195,6 +260,19 @@ return (
                         </div>
 
                         <div className="quest-fields">
+                            <button type="button" onClick={onChooseLocation}>
+                                {pickedLocation
+                                    ? "Change location on map"
+                                    : "Choose location on map"}
+                            </button>
+
+                            {pickedLocation && (
+                            <p>
+                                Selected: {pickedLocation.latitude.toFixed(5)},{" "}
+                                {pickedLocation.longitude.toFixed(5)}
+                            </p>
+                            )}
+
                             <input
                                 id="title"
                                 name="title"
@@ -280,6 +358,34 @@ return (
                                     />
                             </fieldset>  
 
+                            <fieldset className="tag-picker">
+                                <legend>Tags</legend>
+
+                                <div className="tag-options">
+                                    {tags.map((tag) => {
+                                    const visualTag = tagCatalog.find(
+                                        (item) => item.slug === tag.slug
+                                    );
+
+                                    const TagIcon = visualTag?.Icon;
+                                    const isSelected = selectedTagIds.includes(tag.id);
+
+                                    return (
+                                        <button
+                                        key={tag.id}
+                                        type="button"
+                                        className={`tag-option ${isSelected ? "selected" : ""}`}
+                                        onClick={() => toggleTag(tag)}
+                                        style={{ "--tag-color": visualTag?.color }}
+                                        >
+                                        {TagIcon && <TagIcon size={20} />}
+                                        {tag.label}
+                                        </button>
+                                    );
+                                    })}
+                                </div>
+                            </fieldset>
+
                             <div>
                                 <label htmlFor="locationName">
                                     Where exactly? 
@@ -315,7 +421,7 @@ return (
                     </div>
                 </form>
             </div>
-        </div>
-    </div>
-)};
+    );
+}
+
 export default CreateQuest;

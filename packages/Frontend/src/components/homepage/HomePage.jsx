@@ -15,6 +15,7 @@ function HomePage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState([]);
   const [searchedQuest, setSearchedQuest] = useState(null);  
+  const [activeTagSlug, setActiveTagSlug] = useState(null);
 
   function closeCreateQuest() {
     setIsCreateQuestOpen(false);
@@ -27,12 +28,16 @@ function HomePage() {
         isPickingLocation={isPickingLocation}
         pickedLocation={pickedLocation}
         onPickLocation={setPickedLocation}
-	searchQuery={searchQuery}
-	onSearchResults={setSearchResults}
-	searchedQuest={searchedQuest}
+        searchQuery={searchQuery}
+        onSearchResults={setSearchResults}
+        searchedQuest={searchedQuest}
+        activeTagSlug={activeTagSlug}
       />
 
-      <TopBar onSearch={setSearchQuery}
+      <TopBar 
+        activeTagSlug={activeTagSlug}
+        onTagClick={setActiveTagSlug}
+        onSearch={setSearchQuery}
 	      searchResults={searchResults}
 	      onSelectQuest={setSearchedQuest}/>
 

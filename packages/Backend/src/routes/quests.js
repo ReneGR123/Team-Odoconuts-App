@@ -12,8 +12,8 @@ const router = Router();
 router.get("/", async (req, res) => {
 const { data, error } = await supabase
         .from("quests")
-        .select(`*, location:locations(*), territory:territory(id, name), photos:questPhotos(id, storagePath)`);
-  
+        .select(`*, location:locations(*),  territory:territory(id, name), photos:questPhotos(id, storagePath), primaryTag:tags!quests_primaryTagID_fkey(id, slug, label), questTags(tag:tags(id, slug, label))`);
+
     if (error) {
         console.error("Error getting quests:", error);
         return res.status(500).json({ error: "couldn't load quests" });
@@ -33,11 +33,11 @@ router.post("/", requireAuth , async (req, res) => {
 		}); 
 	}
 
-	const { title, description, estTime, locationName, address, latitude, longitude, } = questData; 
+	const { title, description, estTime, locationName, address, latitude, longitude, selectedTagIds , } = questData; 
 
     const {data : territories, error : territoryError} = await supabase
     .from("territory")
-    .select("id, boundry");
+    .select("id, boundary");
 
 
     if (territoryError) {
@@ -52,18 +52,39 @@ router.post("/", requireAuth , async (req, res) => {
     };
 
     for (const territory of territories) {
-      if(!territory.boundry) {
-        continue; // Skip if boundry is null
+      if(!territory.boundary) {
+        continue; // Skip if boundary is null
       }
 
-    if (booleanPointInPolygon(point, territory.boundry)) {
+    if (booleanPointInPolygon(point, territory.boundary)) {
         territoryID = territory.id;
         break;
     }
 
   }
 
-    const { data: location, error: locationError } = await supabase
+  const tagIds = Array.isArray(selectedTagIds)
+      ? [...new Set(selectedTagIds)]
+      : [];
+
+    if (tagIds.length === 0) {
+      return res.status(400).json({
+        error: "Please select at least one tag.",
+      });
+  }
+
+  const { data: foundTags, error: tagCheckError } = await supabase
+    .from("tags")
+    .select("id")
+    .in("id", tagIds);
+
+  if (tagCheckError || foundTags.length !== tagIds.length) {
+    return res.status(400).json({
+      error: "One or more selected tags are invalid.",
+    });
+  }
+
+  const { data: location, error: locationError } = await supabase
     .from("locations")
     .insert({ name: locationName, address, latitude, longitude })
     .select("id")
@@ -82,6 +103,7 @@ router.post("/", requireAuth , async (req, res) => {
       estTime,
       creatorID: req.user.id,
       locationID: location.id,
+      primaryTagID: tagIds[0],
       territoryID
     })
     .select("*, location:locations(*), territory:territory(id, name)")
@@ -94,6 +116,26 @@ router.post("/", requireAuth , async (req, res) => {
     return res.status(500).json({ error: "Could not create quest." });
   }
 
+  const { error: questTagsError } = await supabase
+    .from("questTags")
+    .insert(
+      tagIds.map((tagID) => ({
+        questID: quest.id,
+        tagID,
+      }))
+    );
+
+  if (questTagsError) {
+    // Undo the incomplete quest creation.
+    await supabase.from("quests").delete().eq("id", quest.id);
+    await supabase.from("locations").delete().eq("id", location.id);
+
+    console.error("Error saving quest tags:", questTagsError);
+    return res.status(500).json({
+      error: "Could not save quest tags.",
+    });
+  }
+
   return res.status(201).json(quest);
 
 });
@@ -103,7 +145,7 @@ router.post("/", requireAuth , async (req, res) => {
 router.get("/mine", requireAuth, async (req, res) => {
   const { data, error } = await supabase
     .from("quests")
-    .select(`*, location:locations(*), photos:questPhotos(id, storagePath)`)
+    .select(`*, location:locations(*), photos:questPhotos(id, storagePath), primaryTag:tags!quests_primaryTagID_fkey(id, slug, label), questTags(tag:tags(id, slug, label))`)
     .eq("creatorID", req.user.id);
 
   if (error) {
@@ -212,7 +254,7 @@ router.delete("/:questID", requireAuth, async (req, res) => {
   }
 
   // completely deleting a quest from the user profile (includes all other tabs) 
-  const { errror: completeDeleteError } = await supabase
+  const { error: completeDeleteError } = await supabase
 	.from("questComplete")
 	.delete()
 	.eq("questID", questID); 

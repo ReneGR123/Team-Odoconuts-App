@@ -3,7 +3,7 @@
    ========================================================================== */
 
 /* ---------- Design tokens ---------- */
-.quest-overlay {
+.quest-container {
     --color-text: #000;
     --color-surface: #fff;
     --color-border: #ddd;
@@ -41,10 +41,10 @@
 }
 
 /* ---------- Base / overlay ---------- */
-.quest-overlay,
-.quest-overlay *,
-.quest-overlay *::before,
-.quest-overlay *::after {
+.quest-container,
+.quest-container *,
+.quest-container *::before,
+.quest-container *::after {
     box-sizing: border-box;
 }
 
@@ -69,8 +69,8 @@
 .quest-container {
     display: grid;
     grid-template-rows: auto minmax(0, 1fr);
-    width: min(1050px, 92vw);
-    height: min(650px, 85vh);
+    width: 100%;
+    height: 100%;
     overflow: hidden;
     color: var(--color-text);
     background: var(--color-surface);
@@ -441,7 +441,7 @@
     }
 
     /* The whole body scrolls as one column instead of the fields alone */
-    .quest-layout {
+    .quest-container {
         grid-template-columns: 1fr;
         grid-template-rows: auto auto;
         align-content: start;
@@ -463,4 +463,38 @@
     .quest-overlay {
         --slap-size: 44px;
     }
+}
+
+.quest-fields .tag-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.quest-fields .tag-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 12px;
+
+  border: 2px solid var(--tag-color);
+  border-radius: 999px;
+  background: white;
+  color: var(--tag-color);
+
+  cursor: pointer;
+}
+
+.quest-fields .tag-option:hover {
+  background: color-mix(in srgb, var(--tag-color) 10%, white);
+}
+
+.quest-fields .tag-option.selected {
+  background: var(--tag-color);
+  color: white;
+}
+
+.quest-fields fieldset > legend {
+  margin-bottom: var(--space-md);
+  font-weight: 600;
 }
