@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { getFavoriteQuests } from "../../services/favoriteService"; 
 import "./FavoritesPanel.css"; 
 
-function FavoritesPanel({ isOpen, onClose }) {
+function FavoritesPanel({ isOpen, onClose, onSelectQuest }) {
 	const [favoriteQuests, setFavoriteQuests] = useState([]); 
 
 	useEffect(() => {
@@ -25,7 +25,11 @@ function FavoritesPanel({ isOpen, onClose }) {
 	}
 
 	return (
-		<div className="favorites-panel">
+		<div className="favorites-overlay" onClick={onClose}>
+		 <div
+		    className="favorites-panel"
+		    onClick={(e) => e.stopPropagation()}
+		 >
 		  <div className="favorites-header">
 		    <h2>Your Favorite Quests</h2>
 
@@ -41,6 +45,7 @@ function FavoritesPanel({ isOpen, onClose }) {
 			  favoriteQuests.map((favorite) => (
 				  <div
 				    className="favorite-quest-card" key={favorite.questID}
+				        onClick={() => onSelectQuest(favorite.quest)}
 				  >
 
 				  <h3>{favorite.quest.title}</h3>
@@ -55,6 +60,7 @@ function FavoritesPanel({ isOpen, onClose }) {
 			  ))
 		  )}
 		</div>
+	    </div>
 	</div>
 	);
 }

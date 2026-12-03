@@ -5,7 +5,7 @@
   "main": "src/backend.js",
   "scripts": {
     "start": "node src/backend.js",
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "vitest run",
     "lint": "eslint ."
   },
   "keywords": [],
@@ -16,10 +16,13 @@
     "@eslint/compat": "^2.1.1",
     "@eslint/eslintrc": "^3.3.7",
     "@eslint/js": "^9.39.5",
-    "eslint": "^9.39.5"
+    "eslint": "^9.39.5",
+    "supertest": "^7.3.2",
+    "vitest": "^5.1.0"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.118.0",
+    "@turf/boolean-point-in-polygon": "^7.4.0",
     "cors": "^2.8.6",
     "dotenv": "^18.0.4",
     "express": "^5.2.1"

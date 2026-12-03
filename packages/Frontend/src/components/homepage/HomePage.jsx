@@ -12,6 +12,9 @@ function HomePage() {
   const [isPickingLocation, setIsPickingLocation] = useState(false);
   const [pickedLocation, setPickedLocation] = useState(null);
   const [isFavoritesOpen, setIsFavoritesOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchResults, setSearchResults] = useState([]);
+  const [searchedQuest, setSearchedQuest] = useState(null);  
   const [activeTagSlug, setActiveTagSlug] = useState(null);
 
   function closeCreateQuest() {
@@ -25,13 +28,18 @@ function HomePage() {
         isPickingLocation={isPickingLocation}
         pickedLocation={pickedLocation}
         onPickLocation={setPickedLocation}
+	searchQuery={searchQuery}
+	onSearchResults={setSearchResults}
+	searchedQuest={searchedQuest}
         activeTagSlug={activeTagSlug}
       />
 
       <TopBar 
         activeTagSlug={activeTagSlug}
         onTagClick={setActiveTagSlug}
-      />
+        onSearch={setSearchQuery}
+	      searchResults={searchResults}
+	      onSelectQuest={setSearchedQuest}/>
 
       <SideBar
         onCreateQuest={() => {
@@ -39,13 +47,20 @@ function HomePage() {
           setIsPickingLocation(false);
         }}
         onFavorites={() => {
-          setIsFavoritesOpen(true);
+          setIsFavoritesOpen((prev) => !prev);
         }}
+	onFriends={() => {
+	  setIsFavoritesOpen(false); 
+	}}
       />
 
       <FavoritesPanel
         isOpen={isFavoritesOpen}
         onClose={() => setIsFavoritesOpen(false)}
+	onSelectQuest={(quest) => {
+	   setSearchedQuest(quest); 
+	   setIsFavoritesOpen(false); 
+	}}
       />
 
       {isCreateQuestOpen && (
@@ -59,16 +74,11 @@ function HomePage() {
             className="create-quest-modal"
             onClick={(event) => event.stopPropagation()}
           >
-            <button
-              type="button"
-              onClick={closeCreateQuest}
-            >
-              ×
-            </button>
 
             <CreateQuest
               pickedLocation={pickedLocation}
               onChooseLocation={() => setIsPickingLocation(true)}
+              onClose={closeCreateQuest}
             />
           </div>
         </div>

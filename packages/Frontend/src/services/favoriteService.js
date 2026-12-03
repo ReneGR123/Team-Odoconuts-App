@@ -1,4 +1,3 @@
-import { supabase } from "../utils/supabase";
 import { apiRequest } from "./api";
 
 //when a user presses the heart button the quest gets added to their favorites

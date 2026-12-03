@@ -1,6 +1,8 @@
 import {Router} from "express";
 import { requireAuth } from "../middleware/requireAuth.js";
 import { supabase } from "../supabase.js";
+import { booleanPointInPolygon } from "@turf/boolean-point-in-polygon";
+import { validateQuestData } from "../utils/questValidation.js";
 
 const router = Router();
 
@@ -10,7 +12,7 @@ const router = Router();
 router.get("/", async (req, res) => {
 const { data, error } = await supabase
         .from("quests")
-        .select(`*, location:locations(*), photos:questPhotos(id, storagePath), primaryTag:tags!quests_primaryTagID_fkey(id, slug, label), questTags(tag:tags(id, slug, label))`);
+        .select(`*, location:locations(*),  territory:territory(id, name), photos:questPhotos(id, storagePath), primaryTag:tags!quests_primaryTagID_fkey(id, slug, label), questTags(tag:tags(id, slug, label))`);
 
     if (error) {
         console.error("Error getting quests:", error);
@@ -20,9 +22,46 @@ const { data, error } = await supabase
   return res.json(data);
 });
 
-//filler for post ing a new quest, not final design as quest does not exist yet
+//create a new quest
 router.post("/", requireAuth , async (req, res) => {
-  const {title, description, estTime, locationName, address, latitude, longitude, selectedTagIds } = req.body ?? {};
+  const questData = req.body ?? {}; 
+	const validation = validateQuestData(questData); 
+
+	if (!validation.valid) {
+		return res.status(400).json({
+			error: validation.error, 
+		}); 
+	}
+
+	const { title, description, estTime, locationName, address, latitude, longitude, selectedTagIds , } = questData; 
+
+    const {data : territories, error : territoryError} = await supabase
+    .from("territory")
+    .select("id, boundry");
+
+
+    if (territoryError) {
+        console.error("Error getting territories:", territoryError);
+        return res.status(500).json({ error: "Could not create quest." });
+    }
+    
+    let territoryID = null;
+    const point = {
+        type: "Point",
+        coordinates: [longitude, latitude],
+    };
+
+    for (const territory of territories) {
+      if(!territory.boundry) {
+        continue; // Skip if boundry is null
+      }
+
+    if (booleanPointInPolygon(point, territory.boundry)) {
+        territoryID = territory.id;
+        break;
+    }
+
+  }
 
   const tagIds = Array.isArray(selectedTagIds)
       ? [...new Set(selectedTagIds)]
@@ -64,9 +103,10 @@ router.post("/", requireAuth , async (req, res) => {
       estTime,
       creatorID: req.user.id,
       locationID: location.id,
-      primaryTagID: tagIds[0],
+      primaryTagID: tagIds[0],,
+      territoryID
     })
-    .select("*, location:locations(*)")
+    .select("*, location:locations(*), territory:territory(id, name)")
     .single();
 
   if (questError) {
@@ -211,6 +251,19 @@ router.delete("/:questID", requireAuth, async (req, res) => {
      return res.status(500).json({
 	error: "Could not delete quest photos.", 
      }); 
+  }
+
+  // completely deleting a quest from the user profile (includes all other tabs) 
+  const { errror: completeDeleteError } = await supabase
+	.from("questComplete")
+	.delete()
+	.eq("questID", questID); 
+
+  if (completeDeleteError) {
+	  console.error("Error deleting quest completions:", completeDeleteError); 
+	  return res.status(500).json({
+		  error: "Could not delete quest completions.", 
+	  }); 
   }
 
   // Delete the quest
