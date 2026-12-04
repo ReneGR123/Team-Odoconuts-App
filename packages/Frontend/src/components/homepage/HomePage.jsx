@@ -13,8 +13,12 @@ function HomePage() {
   const [pickedLocation, setPickedLocation] = useState(null);
   const [isFavoritesOpen, setIsFavoritesOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [searchResults, setSearchResults] = useState([]);
-  const [searchedQuest, setSearchedQuest] = useState(null);  
+  const [searchResults, setSearchResults] = useState({
+	  quests: [], 
+	  regions: [], 
+  }); 
+  const [searchedQuest, setSearchedQuest] = useState(null);
+  const [searchedRegion, setSearchedRegion] = useState(null); 
   const [activeTagSlug, setActiveTagSlug] = useState(null);
 
   function closeCreateQuest() {
@@ -31,6 +35,7 @@ function HomePage() {
         searchQuery={searchQuery}
         onSearchResults={setSearchResults}
         searchedQuest={searchedQuest}
+	searchedRegion={searchedRegion}
         activeTagSlug={activeTagSlug}
       />
 
@@ -39,7 +44,14 @@ function HomePage() {
         onTagClick={setActiveTagSlug}
         onSearch={setSearchQuery}
 	      searchResults={searchResults}
-	      onSelectQuest={setSearchedQuest}/>
+	      onSelectQuest={setSearchedQuest}
+	      onSelectRegion={(region) => {
+		      setSearchedRegion({
+			      region, 
+			      selectionId: Date.now(), 
+		      }); 
+	      }} 
+	  />
 
       <SideBar
         onCreateQuest={() => {
