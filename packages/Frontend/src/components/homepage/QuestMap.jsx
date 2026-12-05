@@ -3,7 +3,7 @@ import "./QuestMap.css"
 import { setWorkerUrl } from "maplibre-gl";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { Heart } from "lucide-react";
+import { Heart, ImageOff } from "lucide-react";
 import { completeQuest } from "../../services/questCompleteService";
 
 // added questimports
@@ -170,31 +170,6 @@ function QuestMap({isPickingLocation, pickedLocation, onPickLocation, activeTagS
 
                 loadTerritories();
         }, []);
-
-	const filteredQuests = quests.filter((quest) => {
-	  const search = (searchQuery || "").toLowerCase().trim(); 
-
-	  if (!search) {
-	     return true; 
-	  }
-	
-	  return (
-	    quest.title?.toLowerCase().includes(search) ||
-	    quest.description?.toLowerCase().includes(search) ||
-	    quest.location?.name?.toLowerCase().includes(search) ||
-	    quest.location?.address?.toLowerCase().includes(search)
-	  );
-	});
-
-	//filtering regions
-	const filteredRegions = territories.filter((territory) => {
-		const search = (searchQuery || "").toLowerCase().trim();
-
-		if (!search) {
-			return [];
-		}
-		return territory.name?.toLowerCase().includes(search);
-	});
         
         const visibleQuests = quests.filter((quest) => {
                 const matchesSelectedTag =
@@ -210,11 +185,31 @@ function QuestMap({isPickingLocation, pickedLocation, onPickLocation, activeTagS
         });
 
 	useEffect(() => {
+	  const search = (searchQuery || "").toLowerCase().trim(); 
+	 
+	  const filteredQuests = quests.filter((quest) => {
+		  if (!search) {
+			  return true; 
+		  }
+		  return (
+			  quest.title?.toLowerCase().includes(search) ||
+			  quest.description?.toLowerCase().includes(search) ||
+			  quest.location?.name?.toLowerCase().includes(search) ||
+			  quest.location?.address?.toLowerCase().includes(search)
+		  );
+	  });
+
+	  const filteredRegions = territories.filter((territory) => {
+		  if (!search) {
+			  return false; 
+		  }
+		  return territory.name?.toLowerCase().includes(search); 
+	  }); 
 	  onSearchResults({
 		  quests: filteredQuests, 
 		  regions: filteredRegions, 
 	  }); 
-	}, [searchQuery, quests, territories]); 
+	}, [searchQuery, quests, territories, onSearchResults]); 
 
 	//fly to quest
 	useEffect(() => {
@@ -321,21 +316,54 @@ function QuestMap({isPickingLocation, pickedLocation, onPickLocation, activeTagS
                 )}
 
                 {selectedQuest && (
-                        <Popup longitude={selectedQuest.location.longitude} latitude={selectedQuest.location.latitude} closeButton={true} closeOnClick={false} onClose={() => setSelectedQuest(null)} >
+                        <Popup 
+			   longitude={selectedQuest.location.longitude} 
+			   latitude={selectedQuest.location.latitude} 
+			   closeButton={false} 
+			   closeOnClick={false} 
+			   onClose={() => setSelectedQuest(null)} 
+			   className="map-quest-content-popup" >
 
-			  <button type="button" className="favorite-button" aria-label="Favorite quest" onClick={handleFavorite}> 
-			     <Heart fill={favoriteQuestIDs.includes(selectedQuest.id) ? "currentColor" : "none"} />
+			<div className="quest-popup-content">
+			  
+			  <div className="quest-popup-layout">
+			    
+		 	    <div className="quest-popup-photo-container">
+			      
+			        {selectedQuest.photos?.length > 0 ? (
+                                     <img
+                                       src={getQuestPhotoUrl(
+                                               selectedQuest.photos[0].storagePath
+                                       )}
+                                       alt={selectedQuest.title}
+                                       className="quest-photo"
+                                     />
+				 ) : (
+				    <div className="quest-photo-placeholder">
+					 <ImageOff size={48} />
+					 <span>No Photo Available</span>
+			  	    </div>
+                                )}
+
+			  <button 
+			    type="button" 
+			    className="favorite-button" 
+			    aria-label="Favorite quest" 
+			    onClick={handleFavorite}> 
+			     <Heart
+			       fill={favoriteQuestIDs.includes(selectedQuest.id)
+				       ? "currentColor" : "none"} />
 			  </button>
-				{selectedQuest.photos?.length > 0 && (
-					<img 
-					   src={getQuestPhotoUrl(selectedQuest.photos[0].storagePath)}
-					   alt={selectedQuest.title}
-					   className="quest-photo"
-					/>
-				)}
+			   </div>
+			<div className="quest-popup-details">
+			   
+			   <h2 className="quest-popup-title">
+				{selectedQuest.title}
+			   </h2>
 
-                                <h2>{selectedQuest.title}</h2>
-                                <p>{selectedQuest.description}</p>
+                           <p className="quest-popup-description">
+			        {selectedQuest.description}
+			   </p>
                                 <div className="quest-tags">
                                         {selectedQuest.questTags?.map((questTag) => {
                                         const visualTag = tagCatalog.find(
@@ -360,9 +388,16 @@ function QuestMap({isPickingLocation, pickedLocation, onPickLocation, activeTagS
                                         })}
                                         </div>
                                 {/* <p>⭐ {selectedQuest.rating}</p> */}
-                                <p>⏱ {selectedQuest.estTime} minutes</p>
-                                <p>{selectedQuest.location.address}</p>
+       
+			    <p className="quest-popup-info">
+			        ⏱ {selectedQuest.estTime} minutes
+			    </p>
 
+                            <p className="quest-popup-info">
+			        {selectedQuest.location.address}
+			    </p>
+
+			<div className="quest-popup-actions">
 			   <button 
 			      type="button"
 			      className="plan-quest-button" 
@@ -380,14 +415,28 @@ function QuestMap({isPickingLocation, pickedLocation, onPickLocation, activeTagS
 			    > 
 			       Complete Quest 
 			    </button> 
-                                {selectedQuest.territory ? (
-                                        <button type="button" onClick={() => handleRegionClick(selectedQuest.territory)}>
-                                                Region: {selectedQuest.territory.name}
-                                        </button>
-                                ) : (
-                                        <p>Region: None</p>
-                                )}
-                        </Popup>
+			</div>
+
+			{selectedQuest.territory ? (
+			    <p className="quest-popup-region">
+			      Region:{" "}
+			      <span
+				className="quest-region-link"
+				onClick={() =>
+				  handleRegionClick(selectedQuest.territory)
+				}> 
+			        {selectedQuest.territory.name}
+			     </span>
+			   </p>
+			  ) : ( 
+			   <p className="quest-popup-region"> 
+			     Region: None
+			   </p>
+			  )}
+			  </div>
+			</div>
+		       </div>
+                      </Popup>
                 )}
                 </Map>
 
