@@ -3,12 +3,31 @@ import { useNavigate } from "react-router-dom";
 import "./TopBar.css";
 import { supabase } from "../../utils/supabase"; 
 import icon from "../../assets/SLAP_icon_white.png";
-import { useState } from "react"; 
+import { useEffect, useRef, useState } from "react"; 
 import { tagCatalog } from "../tags/tagCatalog";
 
-function TopBar({ onSearch, searchResults = [], onSelectQuest, activeTagSlug, onTagClick }) {
+function TopBar({ onSearch, searchResults = { quests: [], regions: [] }, onSelectQuest, onSelectRegion, activeTagSlug, onTagClick }) {
   const navigate = useNavigate(); 
-  const [searchText, setSearchText] = useState(""); 
+  const [searchText, setSearchText] = useState("");
+  const [isSearchOpen, setIsSearchOpen] = useState(false); 
+  const searchContainerRef = useRef(null); 
+
+  useEffect(() => {
+	  function handleClickOutside(event) {
+		  if (
+			  searchContainerRef.current &&
+			  !searchContainerRef.current.contains(event.target)
+		  ) {
+			  setIsSearchOpen(false); 
+		  }
+	  }
+
+	  document.addEventListener("mousedown", handleClickOutside); 
+
+	  return () => {
+		  document.removeEventListener("mousedown", handleClickOutside);
+	  };
+  }, []);
 
   async function handleProfileClick() {
       const { 
@@ -24,7 +43,7 @@ function TopBar({ onSearch, searchResults = [], onSelectQuest, activeTagSlug, on
   
   return (
     <div className="top-bar">
-      <div className="search-container">
+      <div className="search-container" ref={searchContainerRef}>
         <div className="icon-container">
           <img className="Slap-icon-white" src={icon} alt="icon" />
         </div>
@@ -34,35 +53,72 @@ function TopBar({ onSearch, searchResults = [], onSelectQuest, activeTagSlug, on
           type="text"
           placeholder="where to..."
 	  value={searchText}
+	  onFocus={() => setIsSearchOpen(true)}
 	  onChange={(event) => { 
 	     const value = event.target.value; 
 	     setSearchText(value); 
+             setIsSearchOpen(true); 
 	     onSearch(value); 
 	  }}
         />
 
-	  {searchText.trim() && (
+	  {searchText.trim() && isSearchOpen && (
 	     <div className="search-results">
-		{searchResults.length > 0 ? (
-	           searchResults.map((quest) => (
-		     <button
-		     key={quest.id}
-	             type="button"
-	  	     className="search-result-item"
-		     onClick={() => onSelectQuest(quest)}
-		     >
-		     <span className="search-result-title">
-			   {quest.title}
+		{searchResults.regions?.length > 0 && (
+			<>
+		  <div className="search-results-heading">Regions</div>
+
+		  {searchResults.regions.map((region) => (
+			  <button
+			    key={`region-${region.id}`}
+			    type="button"
+			    className="search-result-item search-region-item"
+			    onClick={() => {
+				    onSelectRegion(region);
+				    setIsSearchOpen(false);
+			    }}
+			  >
+		      <span className="search-result-title">
+			   {region.name}
 			   </span>
 
 		     <span className="search-result-location">
-			  {quest.location?.name || quest.location?.address}
+			  Region
 		     </span>
                      </button>
-                    ))
-                 ) : (
+		  ))}
+		 </>
+	  )}
+	        {searchResults.quests?.length > 0 && (
+			<>
+		  <div className="search-results-heading">Quests</div>
+
+		  {searchResults.quests.map((quest) => (
+			  <button 
+			    key={`quest-${quest.id}`}
+			    type="button"
+			    className="search-result-item"
+			    onClick={() => {
+				    onSelectQuest(quest); 
+				    setIsSearchOpen(false); 
+			    }}
+			  >
+
+			   <span className="search-result-title">
+			      {quest.title}
+			   </span>
+
+			  <span className="search-result-location">
+			     {quest.location?.name || quest.location?.address}
+			  </span>
+			 </button>
+		  ))}
+	        </>
+  )}
+		{searchResults.regions?.length === 0 &&
+				searchResults.quests?.length === 0 && (
                      <div className="search-no-results">
-                         No quests found
+                         No results found
                      </div>
                    )}
                 </div>

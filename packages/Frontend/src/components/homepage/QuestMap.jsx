@@ -23,7 +23,7 @@ import { tagCatalog } from "../tags/tagCatalog";
 // configure the map worker for vite
 setWorkerUrl(workerUrl);
 
-function QuestMap({isPickingLocation, pickedLocation, onPickLocation, activeTagSlug, searchQuery, onSearchResults, searchedQuest, }) {
+function QuestMap({isPickingLocation, pickedLocation, onPickLocation, activeTagSlug, searchQuery, onSearchResults, searchedQuest, searchedRegion, }) {
 
         // lets us move the map from code (flyTo)
         const mapRef = useRef(null);
@@ -184,7 +184,17 @@ function QuestMap({isPickingLocation, pickedLocation, onPickLocation, activeTagS
 	    quest.location?.name?.toLowerCase().includes(search) ||
 	    quest.location?.address?.toLowerCase().includes(search)
 	  );
-	}); 
+	});
+
+	//filtering regions
+	const filteredRegions = territories.filter((territory) => {
+		const search = (searchQuery || "").toLowerCase().trim();
+
+		if (!search) {
+			return [];
+		}
+		return territory.name?.toLowerCase().includes(search);
+	});
         
         const visibleQuests = quests.filter((quest) => {
                 const matchesSelectedTag =
@@ -200,9 +210,13 @@ function QuestMap({isPickingLocation, pickedLocation, onPickLocation, activeTagS
         });
 
 	useEffect(() => {
-	  onSearchResults(filteredQuests); 
-	}, [searchQuery, quests]); 
+	  onSearchResults({
+		  quests: filteredQuests, 
+		  regions: filteredRegions, 
+	  }); 
+	}, [searchQuery, quests, territories]); 
 
+	//fly to quest
 	useEffect(() => {
 	  if (!searchedQuest || !mapRef.current) {
 	     return; 
@@ -219,6 +233,39 @@ function QuestMap({isPickingLocation, pickedLocation, onPickLocation, activeTagS
 	     duration: 1500, 
 	  });
 	}, [searchedQuest]); 
+
+	//fly to region
+	useEffect(() => {
+		if (!searchedRegion || !mapRef.current) {
+			return; 
+		}
+
+		const region = searchedRegion.region;
+
+		setRegionFilter(region.id);
+		setSelectedQuest(null); 
+
+		const coordinates = region.boundary?.coordinates; 
+
+		if (!coordinates) {
+			return; 
+		}
+
+		const points = coordinates.flat(1); 
+
+		const longitudes = points.map((point) => point[0]); 
+		const latitudes = points.map((point) => point[1]); 
+
+		const bounds = [
+			[Math.min(...longitudes), Math.min(...latitudes)], 
+			[Math.max(...longitudes), Math.max(...latitudes)], 
+		]; 
+
+		mapRef.current.fitBounds(bounds, {
+			padding: 100, 
+			duration: 1500, 
+		}); 
+	}, [searchedRegion]); 
 
         return (
                 <>
