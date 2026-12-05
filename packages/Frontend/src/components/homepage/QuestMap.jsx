@@ -170,31 +170,6 @@ function QuestMap({isPickingLocation, pickedLocation, onPickLocation, activeTagS
 
                 loadTerritories();
         }, []);
-
-	const filteredQuests = quests.filter((quest) => {
-	  const search = (searchQuery || "").toLowerCase().trim(); 
-
-	  if (!search) {
-	     return true; 
-	  }
-	
-	  return (
-	    quest.title?.toLowerCase().includes(search) ||
-	    quest.description?.toLowerCase().includes(search) ||
-	    quest.location?.name?.toLowerCase().includes(search) ||
-	    quest.location?.address?.toLowerCase().includes(search)
-	  );
-	});
-
-	//filtering regions
-	const filteredRegions = territories.filter((territory) => {
-		const search = (searchQuery || "").toLowerCase().trim();
-
-		if (!search) {
-			return [];
-		}
-		return territory.name?.toLowerCase().includes(search);
-	});
         
         const visibleQuests = quests.filter((quest) => {
                 const matchesSelectedTag =
@@ -210,11 +185,31 @@ function QuestMap({isPickingLocation, pickedLocation, onPickLocation, activeTagS
         });
 
 	useEffect(() => {
+	  const search = (searchQuery || "").toLowerCase().trim(); 
+	 
+	  const filteredQuests = quests.filter((quest) => {
+		  if (!search) {
+			  return true; 
+		  }
+		  return (
+			  quest.title?.toLowerCase().includes(search) ||
+			  quest.description?.toLowerCase().includes(search) ||
+			  quest.location?.name?.toLowerCase().includes(search) ||
+			  quest.location?.address?.toLowerCase().includes(search)
+		  );
+	  });
+
+	  const filteredRegions = territories.filter((territory) => {
+		  if (!search) {
+			  return false; 
+		  }
+		  return territory.name?.toLowerCase().includes(search); 
+	  }); 
 	  onSearchResults({
 		  quests: filteredQuests, 
 		  regions: filteredRegions, 
 	  }); 
-	}, [searchQuery, quests, territories]); 
+	}, [searchQuery, quests, territories, onSearchResults]); 
 
 	//fly to quest
 	useEffect(() => {
