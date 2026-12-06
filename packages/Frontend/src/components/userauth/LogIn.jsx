@@ -29,7 +29,10 @@ function LogIn() {
 
   return (
     <main className="signlog">
-      <img className="Slap-logo-black" src={logo} alt="Logo" />
+     <Link to="/" className="slap-logo-link">
+      <img className="Slap-logo-black" src={logo} alt="SLAP home" />
+     </Link>
+
       <img className="Patrick" src={patrick} alt="Dumb Patrick"/>
       <div className="signlog-content">
       <header className="header"> 
