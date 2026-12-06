@@ -170,16 +170,16 @@ function CreateQuest({ pickedLocation, onChooseLocation, onClose }) {
             console.error("Please select at least one tag.");
             return;
         }
-        const totalHours =
-            duration.days * 24 +
-            duration.hours +
-            duration.minutes / 60;
+        const totalMinutes =
+            duration.days * 24 * 60 +
+            duration.hours * 60 +
+            duration.minutes;
 
         try {
             const newQuest = await createQuest({
                 title,
                 description,
-                estTime: totalHours,
+                estTime: totalMinutes,
                 slaps,
                 locationName,
                 latitude: pickedLocation.latitude,
