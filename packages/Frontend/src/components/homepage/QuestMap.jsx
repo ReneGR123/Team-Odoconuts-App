@@ -264,7 +264,15 @@ function QuestMap({isPickingLocation, pickedLocation, onPickLocation, activeTagS
 
         return (
                 <>
-                <Map ref={mapRef} interactiveLayerIds={["territory-fill"]} initialViewState={{ longitude: -120.6596, latitude: 35.2828, zoom: 14 }}
+                <Map 
+		  ref={mapRef} 
+		  interactiveLayerIds={["territory-fill"]} 
+		  initialViewState={{ longitude: -120.6596, latitude: 35.2828, zoom: 14 }}
+
+		  maxBounds={[
+			  [-120.72, 35.23],
+			  [-120.61, 35.33],
+		  ]}
                         style={{ width: "100vw", height: "100vh" }} 
                         mapStyle="https://tiles.openfreemap.org/styles/liberty" 
                         onClick={(event) => {
