@@ -77,6 +77,36 @@
   object-fit: cover;
   border-radius: 50%;
 }
+.profile-picture {
+  width: 165px;
+  height: 165px;
+
+  border-radius: 50%;
+  background-color: #d9d9d9;
+
+  flex-shrink: 0;
+  overflow: hidden; 
+  cursor: pointer;
+
+  display: flex; 
+  align-items: center; 
+  justify-content: center; 
+}
+
+.profile-picture-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+/* someone else's picture isn't clickable like yours */
+.profile-picture-readonly {
+  cursor: default;
+  font-size: 56px;
+  font-weight: 600;
+  color: #555;
+}
 
 /* Username */
 .profile-info h1 {

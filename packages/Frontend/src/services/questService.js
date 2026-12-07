@@ -4,7 +4,6 @@ export async function getQuests() {
     return apiRequest("/quests");
 }
 
-
 export async function createQuest(quest){
   return apiRequest("/quests", {
     method: "POST",

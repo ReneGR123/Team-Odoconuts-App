@@ -1,6 +1,6 @@
+import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { ArrowLeft, BookOpen, Heart, Pencil, Footprints, Users, BarChart3, Plus, Menu } from "lucide-react";
 import "./UserProfile.css";
-import { useNavigate } from "react-router-dom"; 
 import QuestCard from "../quest/QuestCard";
 import { getMyCreatedQuests, updateQuest, deleteQuest } from "../../services/questService";
 import { supabase } from "../../utils/supabase";
@@ -11,10 +11,18 @@ import { uploadProfilePicture, saveProfilePicture, getProfilePictureUrl, getMyPr
 import { getCompletedQuests } from "../../services/questCompleteService";
 import slapLogo from "../../assets/SLAP_Logo.png";
 import { getPlannedQuests } from "../../services/plannedService"; 
+import { getQuesterProfile } from "../../services/friendService";
+import { useAuth } from "../../services/authContext";
 
 
 function UserProfile() {
   	const navigate = useNavigate();
+	// /profile is your page, /profile/:userID is someone else's
+	const { userID } = useParams();
+	const { user } = useAuth();
+	const isOwnProfile = !userID || userID === user?.id;
+	const location = useLocation();
+	const previewQuester = location.state?.quester ?? null;
 	const [menuOpen, setMenuOpen] = useState(false);
 	const menuRef = useRef(null);
 	const [quests, setQuests] = useState([]);
@@ -22,9 +30,9 @@ function UserProfile() {
 	//favorites state 
 	const [favoriteQuests, setFavoriteQuests] = useState([]);
 	//profile photo
-	const [profilePicture, setProfilePicture] = useState(null); 
+	const [profilePicture, setProfilePicture] = useState(previewQuester?.profile_pic ?? null); 
 	//username, quest completed, and hours questing
-	const [profile, setProfile] = useState(null);
+	const [profile, setProfile] = useState(previewQuester);
 	const [completedQuests, setCompletedQuests] = useState([]); 
 	//editing a quest
 	const [editingQuest, setEditingQuest] = useState(null);
@@ -34,6 +42,8 @@ function UserProfile() {
 	console.log("ACTIVE TAB:", activeTab); 
 
 	useEffect(() => {
+		if (!isOwnProfile) return;
+
 		async function loadMyQuests() {
 			try {
 				const data = await getMyCreatedQuests();
@@ -44,9 +54,11 @@ function UserProfile() {
 		}
 
 		loadMyQuests();
-	}, []);
+	}, [isOwnProfile]);
 
 	 useEffect(() => {
+  if (!isOwnProfile) return;
+
   async function loadProfile() {
     try {
       const user = await getMyProfile();
@@ -62,7 +74,7 @@ function UserProfile() {
   }
 
   loadProfile();
-}, []); 
+}, [isOwnProfile]); 
 
 	useEffect(() => {
            async function loadFavorites() {
@@ -80,7 +92,7 @@ function UserProfile() {
 
 	useEffect(() => {
 	   async function loadPlannedQuests() {
-	      if (activeTab !== "planned") return; 
+	      if (activeTab !== "planned" || !isOwnProfile) return; 
 
 	      try {
 		 const data = await getPlannedQuests(); 
@@ -91,9 +103,11 @@ function UserProfile() {
 	   }
 
 	   loadPlannedQuests(); 
-	}, [activeTab]); 
+	}, [activeTab, isOwnProfile]); 
 
 	useEffect(() => {
+	   if (!isOwnProfile) return;
+
 	   async function loadCompletedQuests() {
 	      try {
 		 const data = await getCompletedQuests(); 
@@ -104,7 +118,30 @@ function UserProfile() {
 	   }
 
 	   loadCompletedQuests(); 
-	}, []); 
+	}, [isOwnProfile]); 
+
+	// someone else's page: load their name, picture, and quests
+	useEffect(() => {
+	   if (isOwnProfile) return;
+
+	   let ignore = false;
+
+	   getQuesterProfile(userID)
+	      .then((data) => {
+		 if (ignore) return;
+		 setProfile(data.user);
+		 setProfilePicture(data.user.profile_pic ?? null);
+		 setQuests(data.createdQuests);
+		 setCompletedQuests(data.completedQuests);
+	      })
+	      .catch((error) => {
+		 console.error("Could not load this quester:", error.message);
+	      });
+
+	   return () => {
+	      ignore = true;
+	   };
+	}, [isOwnProfile, userID]); 
 
 	 
 
@@ -250,6 +287,7 @@ function UserProfile() {
 
       {/*user pfp, name, and individual stats */}
       <section className="profile-header">
+        {isOwnProfile ? (
         <label className="profile-picture">
 	  <input
 	     type="file"
@@ -268,6 +306,20 @@ function UserProfile() {
 	      "Add Photo"
 	  )} 
 	</label> 
+        ) : (
+	/* someone else's picture, not clickable */
+	<div className="profile-picture profile-picture-readonly">
+	  {profilePicture ? (
+	    <img 
+	       src={getProfilePictureUrl(profilePicture)}
+	       alt=""
+	       className="profile-picture-image"
+	    /> 
+	  ) : (
+	      profile?.username?.[0]?.toUpperCase()
+	  )} 
+	</div>
+        )}
 
         <div className="profile-info">
           <h1>{profile?.username || "Username"}</h1>
@@ -301,26 +353,30 @@ function UserProfile() {
 	    Quest History
 	  </button> 
 
+	  {isOwnProfile && (
 	  <button className="profile-tab" onClick={() => {console.log("FAVORITES PROF CLICKED"); setActiveTab("favorites");}}>
 	    <Heart />
 	    Favorites
 	  </button> 
+	  )}
 
 	  <button className="profile-tab" onClick={() => setActiveTab("created")}>
 	    <Pencil />
 	    Quest Created
 	  </button> 
 
+	  {isOwnProfile && (
 	  <button className="profile-tab" onClick={() => setActiveTab("planned")}>
 	    <Footprints />
 	    Planned
 	  </button>
+	  )}
 	</div>
      
      {/* quest grid */}
      <div className="quest-grid">
 		{activeTab === "created" && quests.map((quest) => (
-    	<QuestCard key={quest.id} quest={quest} editable={true} onEdit={setEditingQuest} onDelete={handleDeleteQuest} initiallyFavorited={favoriteQuests.some((favorite) => favorite.questID === quest.id)}/> ))}
+    	<QuestCard key={quest.id} quest={quest} editable={isOwnProfile} onEdit={setEditingQuest} onDelete={handleDeleteQuest} initiallyFavorited={favoriteQuests.some((favorite) => favorite.questID === quest.id)}/> ))}
 
 	{activeTab === "favorites" && favoriteQuests.map((favorite) => (
 	   <QuestCard key={favorite.questID} 
