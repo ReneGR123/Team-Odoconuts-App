@@ -18,6 +18,32 @@ router.get("/me", requireAuth, async (req, res) => {
 
     return res.json(data);
     });
+// search users by user, for friends tab
+router.get("/search", requireAuth, async (req, res) => {
+    const query = (req.query.q ?? "").trim();
+
+    if (!query) {
+        return res.json([]);
+    }
+
+    // escape % and _ so they are treated as normal characters in ilike
+    const safeQuery = query.replace(/[\\%_]/g, (char) => `\\${char}`);
+
+    const { data, error } = await supabase
+        .from("users")
+        .select("id, username, profile_pic")
+        .ilike("username", `%${safeQuery}%`)
+        .neq("id", req.user.id)
+        .order("username", { ascending: true })
+        .limit(20);
+
+    if (error) {
+        console.error("Error searching users:", error);
+        return res.status(500).json({ error: "Could not search questers." });
+    }
+
+    return res.json(data);
+});
 
 router.patch("/profile-picture", requireAuth, async (req, res) => {
     const { storagePath } = req.body ?? {}; 

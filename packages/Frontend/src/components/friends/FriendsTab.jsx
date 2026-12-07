@@ -1,61 +1,381 @@
 import "./FriendsTab.css";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import {
+    searchUsers,
+    getFriends,
+    addFriend,
+    removeFriend,
+} from "../../services/friendService";
+import { getProfilePictureUrl } from "../../services/photoService";
 
-export function FriendsTab({ isOpen, onClose}){
-    const[activeSection, setActiveSection]= useState(null);
-    if (!isOpen){
+const sortByUsername = (a, b) =>
+    (a.username ?? "").localeCompare(b.username ?? "");
+
+export function FriendsTab({ isOpen, onClose }) {
+    const [activeSection, setActiveSection] = useState("add");
+    const [searchText, setSearchText] = useState("");
+    const [results, setResults] = useState([]);
+    const [isLoading, setIsLoading] = useState(false);
+    const [error, setError] = useState("");
+    // accepted fellow questers
+    const [friends, setFriends] = useState([]);
+    // requests you sent that they haven't answered yet
+    const [sent, setSent] = useState([]);
+    // requests other questers sent to you
+    const [received, setReceived] = useState([]);
+    // id of the quester whose button is being processed
+    const [busyID, setBusyID] = useState(null);
+    const [actionError, setActionError] = useState("");
+
+    // load fellow questers and requests every time the panel opens
+    useEffect(() => {
+        if (!isOpen) {
+            return;
+        }
+
+        let ignore = false;
+
+        getFriends()
+            .then((data) => {
+                if (!ignore) {
+                    setFriends(data.friends);
+                    setSent(data.sent);
+                    setReceived(data.received);
+                }
+            })
+            .catch((err) => {
+                console.error("Could not load fellow questers:", err.message);
+            });
+
+        return () => {
+            ignore = true;
+        };
+    }, [isOpen]);
+
+    // Add Questers: search the database a moment after the user stops typing
+    useEffect(() => {
+        const query = searchText.trim();
+
+        if (activeSection !== "add" || !query) {
+            return;
+        }
+
+        let ignore = false;
+
+        const timer = setTimeout(async () => {
+            try {
+                const data = await searchUsers(query);
+                if (!ignore) {
+                    setResults(data);
+                    setError("");
+                }
+            } catch (err) {
+                if (!ignore) {
+                    setResults([]);
+                    setError(err.message);
+                }
+            } finally {
+                if (!ignore) {
+                    setIsLoading(false);
+                }
+            }
+        }, 300);
+
+        // if the user types again before 300ms, cancel the old search
+        return () => {
+            ignore = true;
+            clearTimeout(timer);
+        };
+    }, [searchText, activeSection]);
+
+    if (!isOpen) {
         return null;
+    }
+
+    // quick lookups for where each quester stands with you
+    const friendIDs = new Set(friends.map((quester) => quester.id));
+    const sentIDs = new Set(sent.map((quester) => quester.id));
+    const receivedIDs = new Set(received.map((quester) => quester.id));
+
+    // runs an add/cancel/remove and handles the busy + error state
+    async function runAction(quester, action) {
+        setBusyID(quester.id);
+        setActionError("");
+
+        try {
+            await action();
+        } catch (err) {
+            setActionError(err.message);
+        } finally {
+            setBusyID(null);
+        }
+    }
+
+    function handleAdd(quester) {
+        return runAction(quester, async () => {
+            await addFriend(quester.id);
+            setSent((prev) => [...prev, quester].sort(sortByUsername));
+        });
+    }
+
+    function handleCancel(quester) {
+        return runAction(quester, async () => {
+            await removeFriend(quester.id);
+            setSent((prev) => prev.filter((q) => q.id !== quester.id));
+        });
+    }
+
+    function handleRemove(quester) {
+        return runAction(quester, async () => {
+            await removeFriend(quester.id);
+            setFriends((prev) => prev.filter((q) => q.id !== quester.id));
+        });
+    }
+
+    function switchSection(section) {
+        setActiveSection(section);
+        setActionError("");
+        // each tab starts with an empty search bar
+        setSearchText("");
+        setResults([]);
+        setError("");
+        setIsLoading(false);
+    }
+
+    function handleSearchChange(e) {
+        const value = e.target.value;
+        setSearchText(value);
+
+        if (activeSection !== "add") {
+            return;
+        }
+
+        if (value.trim()) {
+            setIsLoading(true);
+        } else {
+            // search bar was cleared, so wipe the old results
+            setResults([]);
+            setError("");
+            setIsLoading(false);
+        }
+    }
+
+    // button for a search result, based on where they stand with you
+    function renderSearchAction(quester) {
+        if (friendIDs.has(quester.id)) {
+            return <span className="quester-tag">Fellow quester</span>;
+        }
+
+        if (sentIDs.has(quester.id)) {
+            return <span className="quester-tag">Requested</span>;
+        }
+
+        if (receivedIDs.has(quester.id)) {
+            return <span className="quester-tag">Wants to add you</span>;
+        }
+
+        return (
+            <button
+                type="button"
+                className="quester-action"
+                disabled={busyID === quester.id}
+                onClick={() => handleAdd(quester)}
+            >
+                {busyID === quester.id ? "Adding..." : "Add"}
+            </button>
+        );
+    }
+
+    // requests you sent can be cancelled
+    function renderCancelButton(quester) {
+        return (
+            <button
+                type="button"
+                className="quester-action remove"
+                disabled={busyID === quester.id}
+                onClick={() => handleCancel(quester)}
+            >
+                {busyID === quester.id ? "Cancelling..." : "Cancel"}
+            </button>
+        );
+    }
+
+    // accept/decline buttons will go here next
+    function renderReceivedAction() {
+        return <span className="quester-tag">Pending</span>;
+    }
+
+    function renderRemoveButton(quester) {
+        return (
+            <button
+                type="button"
+                className="quester-action remove"
+                disabled={busyID === quester.id}
+                onClick={() => handleRemove(quester)}
+            >
+                {busyID === quester.id ? "Removing..." : "Remove"}
+            </button>
+        );
+    }
+
+    function renderQuesterList(questers, renderAction) {
+        return (
+            <ul className="quester-results">
+                {questers.map((quester) => {
+                    const pictureUrl = getProfilePictureUrl(quester.profile_pic);
+
+                    return (
+                        <li key={quester.id} className="quester-result">
+                            {pictureUrl ? (
+                                <img
+                                    className="quester-avatar"
+                                    src={pictureUrl}
+                                    alt=""
+                                />
+                            ) : (
+                                <div className="quester-avatar quester-avatar-empty">
+                                    {quester.username?.[0]?.toUpperCase() ?? "?"}
+                                </div>
+                            )}
+                            <span className="quester-name">{quester.username}</span>
+                            {renderAction(quester)}
+                        </li>
+                    );
+                })}
+            </ul>
+        );
+    }
+
+    // what the Add tab shows before you type anything
+    function renderRequests() {
+        if (received.length === 0 && sent.length === 0) {
+            return <p className="friends-message">Search for Questers.</p>;
+        }
+
+        return (
+            <>
+                {received.length > 0 && (
+                    <>
+                        <h3 className="friends-subheading">Wants to add you</h3>
+                        {renderQuesterList(received, renderReceivedAction)}
+                    </>
+                )}
+                {sent.length > 0 && (
+                    <>
+                        <h3 className="friends-subheading">Pending requests</h3>
+                        {renderQuesterList(sent, renderCancelButton)}
+                    </>
+                )}
+            </>
+        );
+    }
+
+    function renderAddSection() {
+        if (!searchText.trim()) {
+            return renderRequests();
+        }
+
+        if (isLoading) {
+            return <p className="friends-message">Searching...</p>;
+        }
+
+        if (error) {
+            return <p className="friends-message">{error}</p>;
+        }
+
+        if (results.length === 0) {
+            return <p className="friends-message">No questers found.</p>;
+        }
+
+        return renderQuesterList(results, renderSearchAction);
+    }
+
+    function renderFriendsSection() {
+        if (friends.length === 0) {
+            return (
+                <p className="friends-message">
+                    Your fellow Questers will appear here.
+                </p>
+            );
+        }
+
+        // friends are already loaded, so just filter them here
+        const query = searchText.trim().toLowerCase();
+        const matchingFriends = friends.filter((friend) =>
+            friend.username?.toLowerCase().includes(query)
+        );
+
+        if (matchingFriends.length === 0) {
+            return <p className="friends-message">No fellow questers match.</p>;
+        }
+
+        return renderQuesterList(matchingFriends, renderRemoveButton);
     }
 
     return (
         <div className="friends-overlay" onClick={onClose}>
             <div className="overlay-Bg">
-	      <div
-                 className="friends-container"
-	         onClick={(e) => e.stopPropagation()}
-	      >
+                <div
+                    className="friends-container"
+                    onClick={(e) => e.stopPropagation()}
+                >
                     <div className="friends-header">
-                        <h2>Questers</h2>  
+                        <h2>Questers</h2>
                         <button type="button" onClick={onClose}>
                             Close
                         </button>
                     </div>
-                    <div className="friends-search-field">
-                        <form>
-                            <label htmlFor="search" className="friend-search"/>
-                            <input
-                                type="text"
-                                id="search"
-                                name="friend-search"
-                                placeholder="Discover other questers"
-                            />
-                        </form>
-                    </div>
                     <div className="friend-nav">
                         <div>
                             <button
-                                className="addFriends"
-                                type="button" 
-                                onClick={() => setActiveSection("add")}>
+                                className={activeSection === "add" ? "active" : ""}
+                                type="button"
+                                onClick={() => switchSection("add")}
+                            >
                                 Add Questers
                             </button>
                         </div>
 
                         <div>
-                            <button onClick={ () => setActiveSection("friends") }>
+                            <button
+                                className={activeSection === "friends" ? "active" : ""}
+                                type="button"
+                                onClick={() => switchSection("friends")}
+                            >
                                 Fellow Questers
                             </button>
                         </div>
                     </div>
-                    <hr className="custom-line"/>
-                    <div className="buttons">
-                            {activeSection === "add" && <p>Search for Questers.</p>}
-                            {activeSection === "friends" && <p>Your fellow Questers will appear here.</p>}
+                    <hr className="custom-line" />
+                    <div className="friends-search-field">
+                        <form onSubmit={(e) => e.preventDefault()}>
+                            <label htmlFor="search" className="friend-search" />
+                            <input
+                                type="text"
+                                id="search"
+                                name="friend-search"
+                                placeholder={
+                                    activeSection === "add"
+                                        ? "Discover other questers"
+                                        : "Search your fellow questers"
+                                }
+                                autoComplete="off"
+                                value={searchText}
+                                onChange={handleSearchChange}
+                            />
+                        </form>
+                    </div>
+                    <div className="friends-section">
+                        {actionError && (
+                            <p className="friends-message friends-error">{actionError}</p>
+                        )}
+                        {activeSection === "add" && renderAddSection()}
+                        {activeSection === "friends" && renderFriendsSection()}
                     </div>
                 </div>
             </div>
         </div>
-    )
+    );
 }
 
-export default FriendsTab; 
+export default FriendsTab;
