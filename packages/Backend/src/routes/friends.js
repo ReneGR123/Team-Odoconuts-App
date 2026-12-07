@@ -130,6 +130,37 @@ router.post("/:friendID", requireAuth, async (req, res) => {
 
     return res.status(201).json(data);
 });
+// PATCH /api/friends/:friendID/accept
+router.patch("/:friendID/accept", requireAuth, async (req, res) => {
+    const myID = req.user.id;
+    const { friendID } = req.params;
+
+    if (!UUID_PATTERN.test(friendID)) {
+        return res.status(400).json({ error: "Invalid quester." });
+    }
+
+    // only the person who RECEIVED the request can accept it,
+    // so they must be userID (sender) and I must be friendID
+    const { data, error } = await supabase
+        .from("friends")
+        .update({ status: "accepted" })
+        .eq("userID", friendID)
+        .eq("friendID", myID)
+        .eq("status", "pending")
+        .select()
+        .maybeSingle();
+
+    if (error) {
+        console.error("Error accepting friend request:", error);
+        return res.status(500).json({ error: "Could not accept request." });
+    }
+
+    if (!data) {
+        return res.status(404).json({ error: "No pending request from this quester." });
+    }
+
+    return res.json(data);
+});
 
 // cancel a request you sent, or remove a fellow quester
 // DELETE /api/friends/:friendID
