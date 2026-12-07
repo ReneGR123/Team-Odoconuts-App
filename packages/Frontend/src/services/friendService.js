@@ -23,3 +23,10 @@ export async function removeFriend(friendID) {
     method: "DELETE",
   });
 }
+
+// accept a request someone sent you
+export async function acceptFriend(friendID) {
+  return apiRequest(`/friends/${friendID}/accept`, {
+    method: "PATCH",
+  });
+}

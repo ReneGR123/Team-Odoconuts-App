@@ -5,6 +5,7 @@ import {
     getFriends,
     addFriend,
     removeFriend,
+    acceptFriend
 } from "../../services/friendService";
 import { getProfilePictureUrl } from "../../services/photoService";
 
@@ -125,6 +126,22 @@ export function FriendsTab({ isOpen, onClose }) {
         });
     }
 
+    function handleAccept(quester) {
+        return runAction(quester, async () => {
+            await acceptFriend(quester.id);
+            // move them from requests into fellow questers
+            setReceived((prev) => prev.filter((q) => q.id !== quester.id));
+            setFriends((prev) => [...prev, quester].sort(sortByUsername));
+        });
+    }
+
+    function handleDecline(quester) {
+        return runAction(quester, async () => {
+            await removeFriend(quester.id);
+            setReceived((prev) => prev.filter((q) => q.id !== quester.id));
+        });
+    }
+
     function handleRemove(quester) {
         return runAction(quester, async () => {
             await removeFriend(quester.id);
@@ -171,7 +188,7 @@ export function FriendsTab({ isOpen, onClose }) {
         }
 
         if (receivedIDs.has(quester.id)) {
-            return <span className="quester-tag">Wants to add you</span>;
+           return renderReceivedAction(quester);
         }
 
         return (
@@ -200,9 +217,29 @@ export function FriendsTab({ isOpen, onClose }) {
         );
     }
 
-    // accept/decline buttons will go here next
-    function renderReceivedAction() {
-        return <span className="quester-tag">Pending</span>;
+    function renderReceivedAction(quester) {
+        const isBusy = busyID === quester.id;
+
+        return (
+            <div className="quester-actions">
+                <button
+                    type="button"
+                    className="quester-action"
+                    disabled={isBusy}
+                    onClick={() => handleAccept(quester)}
+                >
+                    Accept
+                </button>
+                <button
+                    type="button"
+                    className="quester-action remove"
+                    disabled={isBusy}
+                    onClick={() => handleDecline(quester)}
+                >
+                    Decline
+                </button>
+            </div>
+        );
     }
 
     function renderRemoveButton(quester) {

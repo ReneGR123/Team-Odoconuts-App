@@ -230,3 +230,10 @@
   white-space: nowrap;
   flex-shrink: 0;
 }
+
+/* new: Accept + Decline side by side */
+.quester-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
