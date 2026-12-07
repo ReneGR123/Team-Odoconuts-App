@@ -1,11 +1,12 @@
 import "./FriendsTab.css";
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
     searchUsers,
     getFriends,
     addFriend,
     removeFriend,
-    acceptFriend
+    acceptFriend,
 } from "../../services/friendService";
 import { getProfilePictureUrl } from "../../services/photoService";
 
@@ -13,6 +14,7 @@ const sortByUsername = (a, b) =>
     (a.username ?? "").localeCompare(b.username ?? "");
 
 export function FriendsTab({ isOpen, onClose }) {
+    const navigate = useNavigate();
     const [activeSection, setActiveSection] = useState("add");
     const [searchText, setSearchText] = useState("");
     const [results, setResults] = useState([]);
@@ -27,6 +29,8 @@ export function FriendsTab({ isOpen, onClose }) {
     // id of the quester whose button is being processed
     const [busyID, setBusyID] = useState(null);
     const [actionError, setActionError] = useState("");
+    // quester whose grey button was clicked open to show their choices
+    const [openID, setOpenID] = useState(null);
 
     // load fellow questers and requests every time the panel opens
     useEffect(() => {
@@ -39,9 +43,11 @@ export function FriendsTab({ isOpen, onClose }) {
         getFriends()
             .then((data) => {
                 if (!ignore) {
-                    setFriends(data.friends);
-                    setSent(data.sent);
-                    setReceived(data.received);
+                    // ?? [] keeps the panel from crashing if the
+                    // backend sends back something unexpected
+                    setFriends(data?.friends ?? []);
+                    setSent(data?.sent ?? []);
+                    setReceived(data?.received ?? []);
                 }
             })
             .catch((err) => {
@@ -105,6 +111,8 @@ export function FriendsTab({ isOpen, onClose }) {
 
         try {
             await action();
+            // action worked, so close the choices
+            setOpenID(null);
         } catch (err) {
             setActionError(err.message);
         } finally {
@@ -152,6 +160,7 @@ export function FriendsTab({ isOpen, onClose }) {
     function switchSection(section) {
         setActiveSection(section);
         setActionError("");
+        setOpenID(null);
         // each tab starts with an empty search bar
         setSearchText("");
         setResults([]);
@@ -162,6 +171,7 @@ export function FriendsTab({ isOpen, onClose }) {
     function handleSearchChange(e) {
         const value = e.target.value;
         setSearchText(value);
+        setOpenID(null);
 
         if (activeSection !== "add") {
             return;
@@ -177,46 +187,63 @@ export function FriendsTab({ isOpen, onClose }) {
         }
     }
 
-    // button for a search result, based on where they stand with you
-    function renderSearchAction(quester) {
-        if (friendIDs.has(quester.id)) {
-            return <span className="quester-tag">Fellow quester</span>;
+    // grey button that opens into choices + Cancel when clicked.
+    // choices = [{ label, variant, onClick }]
+    function renderChoices(quester, tagLabel, choices) {
+        if (openID !== quester.id) {
+            return (
+                <button
+                    type="button"
+                    className="quester-tag quester-tag-button"
+                    onClick={() => setOpenID(quester.id)}
+                >
+                    {tagLabel}
+                </button>
+            );
         }
 
-        if (sentIDs.has(quester.id)) {
-            return <span className="quester-tag">Requested</span>;
-        }
-
-        if (receivedIDs.has(quester.id)) {
-           return renderReceivedAction(quester);
-        }
+        const isBusy = busyID === quester.id;
 
         return (
-            <button
-                type="button"
-                className="quester-action"
-                disabled={busyID === quester.id}
-                onClick={() => handleAdd(quester)}
-            >
-                {busyID === quester.id ? "Adding..." : "Add"}
-            </button>
+            <div className="quester-actions">
+                {choices.map((choice) => (
+                    <button
+                        key={choice.label}
+                        type="button"
+                        className={`quester-action ${choice.variant ?? ""}`}
+                        disabled={isBusy}
+                        onClick={choice.onClick}
+                    >
+                        {choice.label}
+                    </button>
+                ))}
+                <button
+                    type="button"
+                    className="quester-action cancel"
+                    disabled={isBusy}
+                    onClick={() => setOpenID(null)}
+                >
+                    Cancel
+                </button>
+            </div>
         );
     }
 
-    // requests you sent can be cancelled
-    function renderCancelButton(quester) {
-        return (
-            <button
-                type="button"
-                className="quester-action remove"
-                disabled={busyID === quester.id}
-                onClick={() => handleCancel(quester)}
-            >
-                {busyID === quester.id ? "Cancelling..." : "Cancel"}
-            </button>
-        );
+    // someone you're already fellow questers with
+    function renderFriendAction(quester) {
+        return renderChoices(quester, "Fellow quester", [
+            { label: "Remove", variant: "remove", onClick: () => handleRemove(quester) },
+        ]);
     }
 
+    // someone you sent a request to
+    function renderSentAction(quester) {
+        return renderChoices(quester, "Requested", [
+            { label: "Unsend", variant: "remove", onClick: () => handleCancel(quester) },
+        ]);
+    }
+
+    // someone who sent you a request: Accept and Decline show right away
     function renderReceivedAction(quester) {
         const isBusy = busyID === quester.id;
 
@@ -242,17 +269,35 @@ export function FriendsTab({ isOpen, onClose }) {
         );
     }
 
-    function renderRemoveButton(quester) {
+    // button for a search result, based on where they stand with you
+    function renderSearchAction(quester) {
+        if (friendIDs.has(quester.id)) {
+            return renderFriendAction(quester);
+        }
+
+        if (sentIDs.has(quester.id)) {
+            return renderSentAction(quester);
+        }
+
+        if (receivedIDs.has(quester.id)) {
+            return renderReceivedAction(quester);
+        }
+
         return (
             <button
                 type="button"
-                className="quester-action remove"
+                className="quester-action"
                 disabled={busyID === quester.id}
-                onClick={() => handleRemove(quester)}
+                onClick={() => handleAdd(quester)}
             >
-                {busyID === quester.id ? "Removing..." : "Remove"}
+                {busyID === quester.id ? "Adding..." : "Add"}
             </button>
         );
+    }
+    // go to their page and close the panel
+    function openProfile(quester) {
+        onClose();
+        navigate(`/profile/${quester.id}`);
     }
 
     function renderQuesterList(questers, renderAction) {
@@ -260,21 +305,27 @@ export function FriendsTab({ isOpen, onClose }) {
             <ul className="quester-results">
                 {questers.map((quester) => {
                     const pictureUrl = getProfilePictureUrl(quester.profile_pic);
-
                     return (
                         <li key={quester.id} className="quester-result">
-                            {pictureUrl ? (
-                                <img
-                                    className="quester-avatar"
-                                    src={pictureUrl}
-                                    alt=""
-                                />
-                            ) : (
-                                <div className="quester-avatar quester-avatar-empty">
-                                    {quester.username?.[0]?.toUpperCase() ?? "?"}
-                                </div>
-                            )}
-                            <span className="quester-name">{quester.username}</span>
+                            {/* picture + name open their page */}
+                            <button
+                                type="button"
+                                className="quester-link"
+                                onClick={() => openProfile(quester)}
+                            >
+                                {pictureUrl ? (
+                                    <img
+                                        className="quester-avatar"
+                                        src={pictureUrl}
+                                        alt=""
+                                    />
+                                ) : (
+                                    <div className="quester-avatar quester-avatar-empty">
+                                        {quester.username?.[0]?.toUpperCase() ?? "?"}
+                                    </div>
+                                )}
+                                <span className="quester-name">{quester.username}</span>
+                            </button>
                             {renderAction(quester)}
                         </li>
                     );
@@ -300,7 +351,7 @@ export function FriendsTab({ isOpen, onClose }) {
                 {sent.length > 0 && (
                     <>
                         <h3 className="friends-subheading">Pending requests</h3>
-                        {renderQuesterList(sent, renderCancelButton)}
+                        {renderQuesterList(sent, renderSentAction)}
                     </>
                 )}
             </>
@@ -346,7 +397,7 @@ export function FriendsTab({ isOpen, onClose }) {
             return <p className="friends-message">No fellow questers match.</p>;
         }
 
-        return renderQuesterList(matchingFriends, renderRemoveButton);
+        return renderQuesterList(matchingFriends, renderFriendAction);
     }
 
     return (

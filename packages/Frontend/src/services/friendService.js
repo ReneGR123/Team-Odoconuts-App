@@ -30,3 +30,8 @@ export async function acceptFriend(friendID) {
     method: "PATCH",
   });
 }
+
+// another quester's public profile page
+export async function getQuesterProfile(userID) {
+  return apiRequest(`/users/${userID}/profile`);
+}
