@@ -27,6 +27,12 @@ export async function saveQuestPhoto(questID, storagePath) {
   }); 
 }
 
+export async function deleteQuestPhoto(photoID) {
+	return apiRequest(`/quest-photos/${photoID}`, {
+		method: "DELETE", 
+	}); 
+}
+
 export function getQuestPhotoUrl(storagePath) {
   const { data } = supabase.storage
     .from("quest-images")

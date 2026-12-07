@@ -2,6 +2,7 @@ import { ArrowLeft, BookOpen, Heart, Pencil, Footprints, Users, BarChart3, Plus,
 import "./UserProfile.css";
 import { useNavigate } from "react-router-dom"; 
 import QuestCard from "../quest/QuestCard";
+import EditQuest from "../quest/EditQuest";
 import { getMyCreatedQuests, updateQuest, deleteQuest } from "../../services/questService";
 import { supabase } from "../../utils/supabase";
 import { useEffect, useRef, useState } from "react";
@@ -10,7 +11,7 @@ import { getFavoriteQuests } from "../../services/favoriteService";
 import { uploadProfilePicture, saveProfilePicture, getProfilePictureUrl, getMyProfile } from "../../services/photoService"; 
 import { getCompletedQuests } from "../../services/questCompleteService";
 import slapLogo from "../../assets/SLAP_Logo.png";
-import { getPlannedQuests } from "../../services/plannedService"; 
+import { getPlannedQuests } from "../../services/plannedService";
 
 
 function UserProfile() {
@@ -164,25 +165,28 @@ function UserProfile() {
     }
   }
 
-  async function handleSaveQuest(event) {
-     event.preventDefault(); 
+  async function handleSaveQuest(editedQuest) { 
 
      try {
-       const updatedQuest = await updateQuest(editingQuest.id, {
-	   title: editingQuest.title, 
-	   description: editingQuest.description, 
-	   estTime: editingQuest.estTime,
-	   locationName: editingQuest.location?.name, 
-	   address: editingQuest.location?.address, 
-	   latitude: editingQuest.location?.latitude, 
-	   longitude: editingQuest.location?.longitude,
+       const updatedQuest = await updateQuest(editedQuest.id, {
+	   title: editedQuest.title, 
+	   description: editedQuest.description, 
+	   estTime: editedQuest.estTime,
+	   locationName: editedQuest.location?.name, 
+	   address: editedQuest.location?.address, 
+	   latitude: editedQuest.location?.latitude, 
+	   longitude: editedQuest.location?.longitude,
        }); 
 
        setQuests((currentQuests) => currentQuests.map((quest) => 
 	  quest.id === updatedQuest.id ? updatedQuest : quest)
        );
 
-       setEditingQuest(null); 
+       setQuests((currentQuests) => 
+	       currentQuests.map((quest) =>
+		       quest.id === updatedQuest.id ? updatedQuest : quest
+	       )
+       ); 
      } catch (error) {
 	  console.error("Could not update quest:", error.message); 
      }
@@ -352,101 +356,13 @@ function UserProfile() {
 	     />
        ))}
      </div>
-	
+       
        {editingQuest && (
-  <div className="edit-quest-overlay">
-    <form className="edit-quest-form" onSubmit={handleSaveQuest}>
-      <h2>Edit Quest</h2>
-
-      <label>
-        Quest Title
-        <input
-          type="text"
-          value={editingQuest.title}
-          onChange={(event) =>
-            setEditingQuest({
-              ...editingQuest,
-              title: event.target.value,
-            })
-          }
-        />
-      </label>
-
-      <label>
-        Description
-        <textarea
-          value={editingQuest.description}
-          onChange={(event) =>
-            setEditingQuest({
-              ...editingQuest,
-              description: event.target.value,
-            })
-          }
-        />
-      </label>
-
-      <label>
-        Estimated Time
-        <input
-          type="number"
-          value={editingQuest.estTime}
-          onChange={(event) =>
-            setEditingQuest({
-              ...editingQuest,
-              estTime: Number(event.target.value),
-            })
-          }
-        />
-      </label>
-
-      <label>
-        Location
-        <input
-          type="text"
-          value={editingQuest.location?.name || ""}
-          onChange={(event) =>
-            setEditingQuest({
-              ...editingQuest,
-              location: {
-                ...editingQuest.location,
-                name: event.target.value,
-              },
-            })
-          }
-        />
-      </label>
-
-      <label>
-        Address
-        <input
-          type="text"
-          value={editingQuest.location?.address || ""}
-          onChange={(event) =>
-            setEditingQuest({
-              ...editingQuest,
-              location: {
-                ...editingQuest.location,
-                address: event.target.value,
-              },
-            })
-          }
-        />
-      </label>
-
-      <div className="edit-quest-actions">
-        <button type="submit">
-          Save Changes
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setEditingQuest(null)}
-        >
-          Cancel
-        </button>
-      </div>
-    </form>
-  </div>
+	       <EditQuest
+	         quest={editingQuest}
+	         onSave={handleSaveQuest}
+	         onClose={() => setEditingQuest(null)}
+	       />
        )}
    
     </div>
