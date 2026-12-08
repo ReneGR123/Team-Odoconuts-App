@@ -25,7 +25,7 @@ function QuestMap({isPickingLocation, pickedLocation, onPickLocation }) {
         const features = territories.map((territory) => ({
                 type: "Feature",
                 properties: { id: territory.id, name: territory.name },
-                geometry: territory.boundry,
+                geometry: territory.boundary,
         }));
 
         const territoryGeoJSON = {
