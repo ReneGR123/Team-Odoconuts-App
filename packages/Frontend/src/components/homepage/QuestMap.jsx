@@ -19,6 +19,8 @@ import { favoriteQuest, unfavoriteQuest, getFavoriteQuests } from "../../service
 import { getQuestPhotoUrl } from "../../services/photoService";
 import { planQuest, unplanQuest, getPlannedQuests, } from "../../services/plannedService"; 
 import { tagCatalog } from "../tags/tagCatalog";
+import defaultSlap from "../../assets/Hand-Default.svg";
+import RatedSlap from "../../assets/Hand-Rated.svg";
 
 // configure the map worker for vite
 setWorkerUrl(workerUrl);
@@ -368,11 +370,20 @@ function QuestMap({isPickingLocation, pickedLocation, onPickLocation, activeTagS
 			   <h2 className="quest-popup-title">
 				{selectedQuest.title}
 			   </h2>
-
-                           <p className="quest-popup-description">
-			        {selectedQuest.description}
-			   </p>
-                                <div className="quest-tags">
+			  <div className="quest-popup-slaps">
+                                 {[1, 2, 3, 4, 5].map((value) => (
+                                         <img
+                                           key={value}
+                                           src={
+                                                   value <= (selectedQuest.slaps ?? 0)
+                                                     ? RatedSlap
+                                                     : defaultSlap
+                                           }
+                                           alt=""
+                                         />
+                                 ))}
+                            </div>
+			      <div className="quest-tags">
                                         {selectedQuest.questTags?.map((questTag) => {
                                         const visualTag = tagCatalog.find(
                                         (item) => item.slug === questTag.tag?.slug
@@ -395,10 +406,28 @@ function QuestMap({isPickingLocation, pickedLocation, onPickLocation, activeTagS
                                         );
                                         })}
                                         </div>
-                                {/* <p>⭐ {selectedQuest.rating}</p> */}
+
+                           <p className="quest-popup-description">
+			        {selectedQuest.description}
+			   </p>
+                                
        
 			    <p className="quest-popup-info">
-			        ⏱ {selectedQuest.estTime} minutes
+			        ⏱ {(() => {
+					const totalMinutes = selectedQuest.estTime ?? 0; 
+
+					const days = Math.floor(totalMinutes / (24 * 60)); 
+					const hours = Math.floor((totalMinutes % (24 * 60)) / 60); 
+					const minutes = totalMinutes % 60; 
+
+					return [ 
+						days > 0 && `${days} ${days === 1 ? "day" : "days"}`, 
+						hours > 0 && `${hours} ${hours === 1 ? "hour" : "hours"}`, 
+						minutes > 0 && `${minutes} ${minutes === 1 ? "minute" : "minutes"}`, 
+					]
+					.filter(Boolean)
+					.join(" "); 
+				})()}
 			    </p>
 
                             <p className="quest-popup-info">

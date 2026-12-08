@@ -159,7 +159,7 @@ router.get("/mine", requireAuth, async (req, res) => {
 //edit a quest that belongs to an authenticated user 
 router.patch("/:questID", requireAuth, async (req, res) => {
   const { questID } = req.params; 
-  const { title, description, estTime, locationName, address, latitude, longitude, selectedTagIds, } = req.body ?? {}; 
+  const { title, description, estTime, locationName, address, latitude, longitude, selectedTagIds, slaps, } = req.body ?? {}; 
 
   const { data: existingQuest, error: findError } = await supabase
      .from("quests")
@@ -206,7 +206,7 @@ router.patch("/:questID", requireAuth, async (req, res) => {
   //update the quest information
   const { error: questError } = await supabase
     .from("quests")
-    .update({ title, description, estTime, primaryTagID: tagIds[0], })
+    .update({ title, description, estTime, slaps, primaryTagID: tagIds[0], })
     .eq("id", questID)
     .eq("creatorID", req.user.id); 
 
