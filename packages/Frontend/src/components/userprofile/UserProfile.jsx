@@ -176,6 +176,7 @@ function UserProfile() {
 	   address: editedQuest.location?.address, 
 	   latitude: editedQuest.location?.latitude, 
 	   longitude: editedQuest.location?.longitude,
+	   selectedTagIds: editedQuest.selectedTagIds,
        }); 
 
        setQuests((currentQuests) => currentQuests.map((quest) => 

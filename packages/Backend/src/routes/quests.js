@@ -159,7 +159,7 @@ router.get("/mine", requireAuth, async (req, res) => {
 //edit a quest that belongs to an authenticated user 
 router.patch("/:questID", requireAuth, async (req, res) => {
   const { questID } = req.params; 
-  const { title, description, estTime, locationName, address, latitude, longitude, } = req.body ?? {}; 
+  const { title, description, estTime, locationName, address, latitude, longitude, selectedTagIds, } = req.body ?? {}; 
 
   const { data: existingQuest, error: findError } = await supabase
      .from("quests")
@@ -175,10 +175,38 @@ router.patch("/:questID", requireAuth, async (req, res) => {
      }); 
   }
 
+  const tagIds = Array.isArray(selectedTagIds)
+	? [...new Set(selectedTagIds)]
+	: [];
+
+      if (tagIds.length === 0) {
+	      return res.status(400).json({
+		      error: "At least one tag is required.", 
+	      }); 
+      }
+
+  const { data: validTags, error: tagValidationError } = await supabase
+	.from("tags")
+	.select("id")
+	.in("id", tagIds); 
+
+    if (tagValidationError) {
+	    console.error("Error validating tags:", tagValidationError); 
+	    return res.status(500).json({
+		    error: "Could not validate tags.", 
+	    }); 
+    }
+
+    if (validTags.length !== tagIds.length) {
+	    return res.status(400).json({
+		    error: "One or more selected tags are invalid.", 
+	    }); 
+    }
+
   //update the quest information
   const { error: questError } = await supabase
     .from("quests")
-    .update({ title, description, estTime, })
+    .update({ title, description, estTime, primaryTagID: tagIds[0], })
     .eq("id", questID)
     .eq("creatorID", req.user.id); 
 
@@ -206,10 +234,40 @@ router.patch("/:questID", requireAuth, async (req, res) => {
     }); 
   }
 
+  const { error: deleteTagsError } = await supabase
+	.from("questTags")
+	.delete()
+	.eq("questID", questID); 
+
+   if (deleteTagsError) {
+	   console.error("Error removing old quest tags:", deleteError); 
+	   return res.status(500).json({
+		   error: "Quest updated, but old tags could not be removed.", 
+	   }); 
+   }
+
+  const questTagRows = tagIds.map((tagID) => ({
+	  questID, 
+	  tagID, 
+  })); 
+
+  const { error: insertTagsError } = await supabase
+	.from("questTags")
+	.insert(questTagRows); 
+
+   if (insertTagsError) {
+	   console.error("Error saving new quest tags:", insertTagsError); 
+	   return res.status(500).json({
+		   error: "Quest updated, but new tags could not be saved.", 
+	   }); 
+   }
+
     // Return the newly updated quest
   const { data: updatedQuest, error: updatedQuestError } = await supabase
     .from("quests")
-    .select(`*, location:locations(*), photos:questPhotos(id, storagePath)`)
+    .select(`*, location:locations(*), photos:questPhotos(id, storagePath), 
+	    primaryTag:tags!quests_primaryTagID_fkey(id, slug, label), 
+	    questTags(tag:tags(id, slug, label))`)
     .eq("id", questID)
     .single();
 
