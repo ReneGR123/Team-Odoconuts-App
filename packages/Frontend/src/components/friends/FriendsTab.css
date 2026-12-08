@@ -5,12 +5,11 @@
   background: rgba(0, 0, 0, 0.5);
   display: grid;
   place-items: center;
-
 }
 
 .friends-overlay,
 .overlay-Bg {
-    background: transparent;
+  background: transparent;
 }
 
 .friends-container {
@@ -23,6 +22,8 @@
   top: 120px;
   left: 110px;
   border-radius: 14px;
+  display: flex;
+  flex-direction: column;
 }
 
 .friends-header {
@@ -37,10 +38,9 @@
   border: none;
   outline: none;
   background-color: white;
-  
 }
 
-.friends-header button:hover{
+.friends-header button:hover {
   border: none;
   outline: none;
   background-color: #f3f3f3;
@@ -49,8 +49,7 @@
 
 .friends-search-field form {
   display: flex;
-  width: 100%;
-  margin: 0 0 10px;
+  margin: 10px 30px;            
 }
 
 .friends-search-field input {
@@ -65,7 +64,7 @@
   background-color: #f3f3f3;
 }
 
-.friend-nav{
+.friend-nav {
   display: flex;
   flex-direction: row;
   gap: 50px;
@@ -85,14 +84,193 @@
   border-radius: 14px;
 }
 
-.buttons{
+/* shows which tab you're on */
+.friend-nav button.active {
+  background-color: #f3f3f3;
+  font-weight: 600;
+}
+
+.custom-line {
+  border: none;
+  border-top: 1px solid #ddd;
+  margin: 10px 30px 0 30px;
+}
+
+/* replaces the old .buttons block */
+.friends-section {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  margin: 10px 30px 0;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+}
+
+.friends-message {
+  color: grey;
+  text-align: center;
+}
+
+/* search results */
+.quester-results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.quester-result {
   display: flex;
   align-items: center;
-  justify-content: center;
-  color: grey;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 14px;
 }
-.custom-line {
-  border: none;             
-  border-top: 1px solid #ddd; 
-  margin: 10px 30px 0 30px;                       
+
+.quester-result:hover {
+  background-color: #f3f3f3;
+}
+
+.quester-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.quester-avatar-empty {
+  display: grid;
+  place-items: center;
+  background-color: #ddd;
+  color: #555;
+  font-weight: 600;
+}
+
+.quester-name {
+  font-weight: 500;
+}
+
+.quester-avatar-empty {
+  display: grid;
+  place-items: center;
+  background-color: #ddd;
+  color: #555;
+  font-weight: 600;
+}
+
+/* changed: flex: 1 pushes the button to the right edge */
+.quester-name {
+  font-weight: 500;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* new: Add / Added / Remove buttons */
+.quester-action {
+  padding: 6px 16px;
+  border: none;
+  border-radius: 14px;
+  background-color: #222;
+  color: white;
+  font-weight: 500;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.quester-action:hover:not(:disabled) {
+  background-color: #444;
+}
+
+.quester-action:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.quester-action.added {
+  background-color: #e6e6e6;
+  color: #555;
+  opacity: 1;
+}
+
+.quester-action.remove {
+  background-color: #f3f3f3;
+  color: #c0392b;
+}
+
+.quester-action.remove:hover:not(:disabled) {
+  background-color: #fde8e6;
+}
+
+/* new: error message if adding or removing fails */
+.friends-error {
+  color: #c0392b;
+}
+
+/* new: "Wants to add you" / "Pending requests" headings */
+.friends-subheading {
+  margin: 12px 10px 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* new: grey labels like "Requested" and "Pending" */
+.quester-tag {
+  padding: 6px 12px;
+  border-radius: 14px;
+  background-color: #f3f3f3;
+  color: #666;
+  font-size: 13px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* new: Accept + Decline side by side */
+.quester-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+/* new: clickable "Fellow quester" tag */
+.quester-tag-button {
+  border: none;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.quester-tag-button:hover {
+  background-color: #e6e6e6;
+}
+
+/* new: grey Cancel next to Remove */
+.quester-action.cancel {
+  background-color: #f3f3f3;
+  color: #333;
+}
+
+.quester-action.cancel:hover:not(:disabled) {
+  background-color: #e6e6e6;
+}
+
+/* picture + name that open the quester's page */
+.quester-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
 }

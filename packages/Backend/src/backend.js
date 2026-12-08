@@ -19,6 +19,8 @@ import leaderboardRouter from "./routes/leaderboard.js";
 
 import plannedRouter from "./routes/planned.js"; 
 
+import friendsRouter from "./routes/friends.js";
+
 const app = express();
 const port = 8000;
 
@@ -41,7 +43,8 @@ app.use("/api/quest-complete", questCompleteRouter);
 //more leaderboard
 app.use("/api/leaderboard", leaderboardRouter); 
 
-app.use("/api/planned", plannedRouter); 
+app.use("/api/planned", plannedRouter);
+app.use("/api/friends", friendsRouter); 
 
 app.listen(port, () => {
   console.log(`Example app listening at http://localhost:${port}`);

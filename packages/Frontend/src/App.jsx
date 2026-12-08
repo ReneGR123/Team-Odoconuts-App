@@ -15,6 +15,7 @@ function App() {
         <Route path="/signup" element={<SignUp />} />
         <Route path="/login" element={<LogIn />} />
         <Route path="/profile" element={<UserProfile />} />
+        <Route path="/profile/:userID" element={<UserProfile />} />
       </Routes>
     </BrowserRouter>
   );
