@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import "./CreateQuest.css";
 import { getQuestPhotoUrl, uploadQuestPhoto, saveQuestPhoto, deleteQuestPhoto, } from "../../services/photoService"; 
+import { getTags } from "../../services/tagService"; 
+import { tagCatalog } from "../tags/tagCatalog"; 
+import defaultSlap from "../../assets/Hand-Default.svg";
+import RatedSlap from "../../assets/Hand-Rated.svg";
 
 const WHEEL_ITEM_HEIGHT = 44;
 
@@ -101,6 +105,13 @@ function EditQuest({ quest, onSave, onClose }) {
         minutes: totalMinutes % 60,
     });
 
+    const [tags, setTags] = useState([]); 
+    const [selectedTagIds, setSelectedTagIds] = useState(
+	    quest.questTags
+	      ?.map((questTag) => questTag.tag?.id)
+	      .filter(Boolean) ?? []
+    ); 
+
     const existingPhoto = quest.photos?.[0] ?? null; 
 
     const [newPhoto, setNewPhoto] = useState(null); 
@@ -110,6 +121,59 @@ function EditQuest({ quest, onSave, onClose }) {
 	      ? getQuestPhotoUrl(existingPhoto.storagePath)
 	      : null
     ); 
+    const [slaps, setSlap] = useState(null); 
+    const [hoveredSlaps, setHoveredSlaps] = useState(null); 
+
+    const slapOptions = [1, 2, 3, 4, 5]; 
+
+    useEffect(() => {
+	    async function loadTags() {
+		    const data = await getTags(); 
+		    setTags(data); 
+	    }
+	    loadTags(); 
+    }, []); 
+
+    function toggleTag(tag) {
+	    setSelectedTagIds((currentIds) => {
+		    const isSelected = currentIds.includes(tag.id); 
+
+		    if (isSelected) {
+			    return currentIds.filter((id) => id !== tag.id); 
+		    }
+		    const findTag = (id) =>
+			    tags.find((item) => item.id === id); 
+
+		    // only one either $, $$, or $$$
+		    if (tag.category === "price") {
+			    return [
+				    ...currentIds.filter(
+					    (id) => findTag(id)?.category !== "price"
+				    ), 
+				    tag.id, 
+			    ]; 
+		    }
+
+		    if (tag.slug === "open-24-7") {
+			    return [
+				    ...currentIds.filter(
+					    (id) => findTag(id)?.category !== "time"
+				    ), 
+				    tag.id, 
+			    ]; 
+		    }
+
+		    if (tag.category === "time") {
+			    return [
+				    ...currentIds.filter(
+					    (id) => findTag(id)?.slug !== "open-24-7"
+				    ), 
+				    tag.id, 
+			    ]; 
+		    }
+		    return [...currentIds, tag.id];
+	    }); 
+    }
 
     async function handleSubmit(event) {
         event.preventDefault();
@@ -125,6 +189,7 @@ function EditQuest({ quest, onSave, onClose }) {
             title,
             description,
             estTime: newTotalMinutes,
+	    selectedTagIds,
             location: {
                 ...quest.location,
                 name: locationName,
@@ -153,18 +218,24 @@ function EditQuest({ quest, onSave, onClose }) {
     }
 
     return (
-        <div className="edit-quest-overlay">
-            <div className="quest-container">
-                <div className="quest-header">
-                    <h2>Edit Quest</h2>
+        <div className="quest-overlay">
+	    <div className="overlay-Bg edit-quest-bg">
+	      <div className="quest-container edit-quest-container">
+	       
+	       <div className="quest-header">
+	         <h2>Edit Quest</h2>
 
-                    <button type="button" onClick={onClose}>
-                        Close
-                    </button>
-                </div>
-
-                <form className="quest-form" onSubmit={handleSubmit}>
-                    <div className="quest-layout">
+	         <button
+	    	    type="button"
+	    	    className="close-button"
+	    	    onClick={onClose}
+	    	 >
+	    		Close
+	         </button>
+	    	</div>
+	    	
+	    	<form className="quest-form" onSubmit={handleSubmit}>
+	    	    <div className="quest-layout">
 
                         {/* Left side */}
                         <div className="quest-photo">
@@ -229,6 +300,45 @@ function EditQuest({ quest, onSave, onClose }) {
                                 }
                                 placeholder="Name your quest..."
                             />
+	    		    {/* rating */}
+	    		    <fieldset className="slaps">
+	    		      <legend>How many slaps?</legend>
+	    		
+	    		      <div
+	    			className="slap-rating"
+	    			onMouseLeave={() => setHoveredSlaps(null)}
+	    		      >
+	    			{slapOptions.map((value) => {
+					const previewRating = hoveredSlaps ?? slaps;
+
+					return (
+						<label
+						  key={value}
+						  className="slap-option"
+						  onMouseEnter={() => setHoveredSlaps(value)}
+						>
+						  <input
+						    type="radio"
+						    name="edit-slaps"
+						    value={value}
+						    checked={slaps === value}
+						    onChange={() => setSlaps(value)}
+						    aria-label={`${value} ${value === 1 ? "slap" : "slaps"}`}
+						  />
+
+						  <img
+						    src={
+							    previewRating !== null && value <= previewRating
+							      ? RatedSlap
+							      : defaultSlap
+						    }
+						  alt=""
+						  />
+					        </label>
+					);
+				})}
+	                      </div>
+	    		    </fieldset>
 
                             <fieldset className="duration-picker">
                                 <legend>
@@ -271,6 +381,38 @@ function EditQuest({ quest, onSave, onClose }) {
                                     }
                                 />
                             </fieldset>
+
+	    		    {/* displaying and picking tags */}
+	    		    <fieldset className="tag-picker"> 
+	     		      <legend>Tags</legend>
+	    
+	    		      <div className="tag-options"> 
+	    			{tags.map((tag) => {
+					const visualTag = tagCatalog.find(
+						(item) => item.slug === tag.slug
+					); 
+					const TagIcon = visualTag?.Icon; 
+					const isSelected = selectedTagIds.includes(tag.id); 
+
+					return (
+						<button
+						  key={tag.id}
+						  type="button"
+						  className={`tag-option ${
+							  isSelected ? "selected" : ""
+						  }`}
+						  onClick={() => toggleTag(tag)}
+						  style={{
+							  "--tag-color": visualTag?.color, 
+						  }}
+						>
+						  {TagIcon && <TagIcon size={20} />}
+						   {tag.label}
+						</button>
+					);
+				})}
+	                     </div>
+	                   </fieldset>
 
                             <div>
                                 <label htmlFor="editLocationName">
@@ -317,6 +459,7 @@ function EditQuest({ quest, onSave, onClose }) {
                 </form>
             </div>
         </div>
+     </div>
     );
 }
 

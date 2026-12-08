@@ -498,3 +498,14 @@
   margin-bottom: var(--space-md);
   font-weight: 600;
 }
+
+/* ---------- Edit Quest only ---------- */
+
+.edit-quest-bg {
+    background: rgba(0, 0, 0, 0.45);
+}
+
+.edit-quest-container {
+    width: min(85vw, 1300px);
+    height: 85vh;
+}
