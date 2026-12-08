@@ -121,7 +121,7 @@ function EditQuest({ quest, onSave, onClose }) {
 	      ? getQuestPhotoUrl(existingPhoto.storagePath)
 	      : null
     ); 
-    const [slaps, setSlaps] = useState(null); 
+    const [slaps, setSlaps] = useState(quest.slaps ?? null); 
     const [hoveredSlaps, setHoveredSlaps] = useState(null); 
 
     const slapOptions = [1, 2, 3, 4, 5]; 
@@ -188,6 +188,7 @@ function EditQuest({ quest, onSave, onClose }) {
             ...quest,
             title,
             description,
+	    slaps,
             estTime: newTotalMinutes,
 	    selectedTagIds,
             location: {

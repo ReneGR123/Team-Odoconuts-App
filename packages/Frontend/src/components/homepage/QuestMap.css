@@ -211,3 +211,16 @@
 .map-quest-content-popup .quest-photo-placeholder svg {
   stroke: #888;
 }
+
+.map-quest-content-popup .quest-popup-slaps {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin: 0.5rem 0;
+}
+
+.map-quest-content-popup .quest-popup-slaps img {
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+}

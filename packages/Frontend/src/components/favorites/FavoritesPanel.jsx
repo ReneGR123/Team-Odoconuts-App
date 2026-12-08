@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react"; 
 import { getFavoriteQuests } from "../../services/favoriteService"; 
 import "./FavoritesPanel.css"; 
+import defaultSlap from "../../assets/Hand-Default.svg";
+import RatedSlap from "../../assets/Hand-Rated.svg";
 
 function FavoritesPanel({ isOpen, onClose, onSelectQuest }) {
 	const [favoriteQuests, setFavoriteQuests] = useState([]); 
@@ -42,22 +44,50 @@ function FavoritesPanel({ isOpen, onClose, onSelectQuest }) {
 		  {favoriteQuests.length === 0 ? (
 			  <p>No Favorites yet...</p>
 		  ) : (
-			  favoriteQuests.map((favorite) => (
+			  favoriteQuests.map((favorite) => {
+				  const totalMinutes = favorite.quest.estTime ?? 0; 
+				  const days = Math.floor(totalMinutes / (24 * 60)); 
+				  const hours = Math.floor((totalMinutes % (24 * 60)) /60); 
+				  const minutes = totalMinutes % 60; 
+
+				  const formattedTime = [
+					  days > 0 && `${days} ${days === 1 ? "day" : "days"}`, 
+					  hours > 0 && `${hours} ${hours === 1 ? "hour" : "hours"}`, 
+					  minutes > 0 && `${minutes} ${minutes === 1 ? "minute" : "minutes"}`,
+				  ]
+			  	  .filter(Boolean)
+			  	  .join(" "); 
+			  	
+			  	 return (
 				  <div
 				    className="favorite-quest-card" key={favorite.questID}
 				        onClick={() => onSelectQuest(favorite.quest)}
 				  >
 
 				  <h3>{favorite.quest.title}</h3>
+				   <div className="favorite-quest-slaps">
+					 {[1, 2, 3, 4, 5].map((value) => (
+						 <img
+						   key={value}
+						   src={
+							   value <= (favorite.quest.slaps ?? 0)
+							     ? RatedSlap
+							     : defaultSlap
+						   }
+						   alt=""
+						 />
+					 ))}
+			          </div>
 
 				  <p>{favorite.quest.description}</p>
 
 				  <div className="favorite-quest-details">
-				    <span>⏱ {favorite.quest.estTime} minutes</span>
+				    <span>⏱ {formattedTime || "0 minutes"}</span>
 				    <span>📍 {favorite.quest.location?.name}</span>
 				  </div>
 		                 </div>
-			  ))
+				 );
+		  })
 		  )}
 		</div>
 	    </div>

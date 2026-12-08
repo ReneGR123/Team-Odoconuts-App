@@ -517,3 +517,16 @@
 .description-popup button {
   cursor: pointer;
 }
+
+.quest-card-slaps {
+    display: flex;
+    align-items: center;
+    gap: 0.2rem;
+    margin: 0.5rem 0;
+}
+
+.quest-card-slaps img {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+}

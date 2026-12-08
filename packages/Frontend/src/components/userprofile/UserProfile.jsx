@@ -209,6 +209,7 @@ function UserProfile() {
 	   title: editedQuest.title, 
 	   description: editedQuest.description, 
 	   estTime: editedQuest.estTime,
+	   slaps: editedQuest.slaps,
 	   locationName: editedQuest.location?.name, 
 	   address: editedQuest.location?.address, 
 	   latitude: editedQuest.location?.latitude, 
