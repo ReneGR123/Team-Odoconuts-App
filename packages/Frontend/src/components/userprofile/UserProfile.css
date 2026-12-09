@@ -450,9 +450,9 @@
 
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
+  justify-content: flex-start;
 
-  padding: 24px;
+  padding: 75px 24px 24px;
   box-sizing: border-box;
 
   background: rgba(0, 0, 0, 0.65);
@@ -470,7 +470,9 @@
 
 .quest-card-details h2 {
   margin: 0 0 8px;
-  font-size: 24px;
+  padding: 0;
+  font-size: 26px;
+  line-height: 1.2;
 }
 
 .quest-card-details p {
@@ -478,13 +480,15 @@
 }
 
 .quest-card-description {
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
+  display: block;
+  width: 100%;
+  flex-shrink: 0;
+  
+  white-space: nowrap;
   overflow: hidden;
+  text-overflow: ellipsis;
 
   line-height: 1.4;
-  cursor: pointer;
 }
 
 .quest-card .favorite-button {

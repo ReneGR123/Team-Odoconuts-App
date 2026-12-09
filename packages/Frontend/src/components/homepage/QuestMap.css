@@ -28,7 +28,7 @@
 }
 
 .map-quest-content-popup .maplibregl-popup-content {
-  width: 600px; 
+  width: 660px; 
   padding: 0; 
   border-radius: 20px; 
   overflow: hidden; 
@@ -59,8 +59,8 @@
 .map-quest-content-popup .quest-popup-photo-container {
   position: relative;
 
-  width: 240px;
-  min-width: 240px;
+  width: 50%;
+  min-width: 50%;
 
   display: flex;
   align-self: stretch;
