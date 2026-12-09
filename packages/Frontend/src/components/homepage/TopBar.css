@@ -1,7 +1,7 @@
 .top-bar {
   position: absolute;
   top: 28px;
-  left: 28px;
+  left: 111px;
   right: 28px;
   z-index: 10;
 
@@ -14,36 +14,41 @@
 .search-container {
   display: flex;
   align-items: center;
+  gap: 12px;
   height: 64px;
-  overflow: hidden;
 
-  background: white;
-  border-radius: 999px;
+  background: transparent;
+  overflow: visible;
 }
 
 .icon-container {
   display: flex;
-  width: 62px;
+  width: 64px;
   height: 64px;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
 
   background: #9971e9;
+  border-radius: 50%;
+
+  position: absolute; 
+  left: -83px;
 }
 
 .Slap-icon-white {
-  width: 57px;
-  height: 35px;
+  width: 42px;
+  height: 42px;
   object-fit: contain;
-  transform: translateY(10px);
 }
 
 .search-bar {
-  width: 260px;
-  height: 100%;
-  padding: 0 20px;
+  width: 360px;
+  height: 64px;
+  padding: 0 28px;
 
   border: none;
+  border-radius: 999px;
   outline: none;
   background: white;
   color: #808080;
@@ -52,23 +57,18 @@
 
 .search-results {
   position: absolute;
-  top: 100%;
-  left: 62px;
+  top: calc(100% + 8px);
+  left: 0;
 
-  width: 400px; 
-  max-height: 420px; 
+  width: 416px; 
+  max-height: 420px;
+  overflow: hidden;
 
   background: white;
   border-radius: 14px;
 
   display: flex;
   flex-direction: column;
-
-  overflow-y: auto; 
-  overflow-x: hidden;
-  z-index: 1000;
-
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
 }
 
 .search-results-heading {

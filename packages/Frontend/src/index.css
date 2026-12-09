@@ -25,15 +25,6 @@ input {
   z-index: 1000; 
 }
 
-.Slap-icon-white{
-  position: fixed;
-  top: 30px;
-  left: 30px;
-  width: 50px;
-  height: auto;
-  z-index: 1000; 
-}
-
 .Diversegroup{
   position: fixed;
   top: 150px;
