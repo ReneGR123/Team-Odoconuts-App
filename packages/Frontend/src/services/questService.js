@@ -4,6 +4,11 @@ export async function getQuests() {
     return apiRequest("/quests");
 }
 
+// one quest with all its details (photos, tags, creator, region)
+export async function getQuest(questID) {
+    return apiRequest(`/quests/${questID}`);
+}
+
 export async function createQuest(quest){
   return apiRequest("/quests", {
     method: "POST",
