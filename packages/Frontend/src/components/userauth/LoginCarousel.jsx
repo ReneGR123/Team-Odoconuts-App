@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import "./LoginCarousel.css";
 import slapVideo1 from "../../assets/slap-video1.MP4";
 import slapVideo2 from "../../assets/slap-video2.MP4";
+import slapVideo3 from "../../assets/slap-video3.MP4";
 
 // The slides, in order. To add the third one later, import it above and add a line here:
 //   { type: "image", src: slapImage3, alt: "..." }
@@ -10,6 +11,8 @@ import slapVideo2 from "../../assets/slap-video2.MP4";
 const SLIDES = [
     { type: "video", src: slapVideo1, alt: "Rate your favorites with slaps" },
     { type: "video", src: slapVideo2, alt: "Explore SLO" },
+    { type: "video", src: slapVideo3, alt: "Earn your spot in the Hall of Fame" },
+
 ];
 
 // how long to stay on a video's last frame before moving on
