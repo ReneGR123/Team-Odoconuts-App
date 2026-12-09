@@ -5,7 +5,6 @@ import {
   Users,
   Heart,
   BarChart3,
-  Sparkles,
 } from "lucide-react";
 
 import { Leaderboard } from "../leaderboard/Leaderboard";
@@ -63,10 +62,6 @@ function SideBar({ onCreateQuest, onFavorites, onFriends, onExplore }) {
       {isLeaderboardOpen && (
         <Leaderboard onClose={() => setIsLeaderboardOpen(false)} />
       )}
-
-      <button className="sidebar-button" aria-label="Randomness">
-        <Sparkles />
-      </button>
     </div>
   );
 }
