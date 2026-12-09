@@ -8,6 +8,7 @@ import SideBar from "./SideBar";
 import CreateQuest from "../quest/CreateQuest.jsx";
 import FavoritesPanel from "../favorites/FavoritesPanel";
 import ExplorePanel from "../explore/ExplorePanel";
+import { FriendsTab } from "../friends/FriendsTab";
 
 function HomePage() {
   const location = useLocation();
@@ -32,7 +33,8 @@ function HomePage() {
   const [questRefreshKey, setQuestRefreshKey] = useState(0); 
   const [searchedQuest, setSearchedQuest] = useState(null);
   const [searchedRegion, setSearchedRegion] = useState(null); 
-  const [activeTagSlug, setActiveTagSlug] = useState(null);
+  const [activeTagSlugs, setActiveTagSlugs] = useState([]);
+  const [isFriendsOpen, setIsFriendsOpen] = useState(false);
 
   // clear the note from the profile once it's used, so going back or
   // refreshing doesn't start picking a spot again
@@ -63,14 +65,20 @@ function HomePage() {
         searchQuery={searchQuery}
         onSearchResults={setSearchResults}
         searchedQuest={searchedQuest}
-	searchedRegion={searchedRegion}
-        activeTagSlug={activeTagSlug}
-	refreshKey={questRefreshKey}
+	      searchedRegion={searchedRegion}
+        activeTagSlugs={activeTagSlugs}
+	      refreshKey={questRefreshKey}
       />
 
       <TopBar 
-        activeTagSlug={activeTagSlug}
-        onTagClick={setActiveTagSlug}
+        activeTagSlugs={activeTagSlugs}
+        onTagClick={(slug) => {
+          setActiveTagSlugs((currentSlugs) =>
+            currentSlugs.includes(slug)
+              ? currentSlugs.filter((currentSlug) => currentSlug !== slug)
+              : [...currentSlugs, slug]
+          );
+        }}
         onSearch={setSearchQuery}
 	      searchResults={searchResults}
 	      onSelectQuest={setSearchedQuest}
@@ -84,18 +92,29 @@ function HomePage() {
 
       <SideBar
         onCreateQuest={() => {
-          // starting a quest here instead, so forget about going back to the profile
+          setIsFavoritesOpen(false);
+          setIsExploreOpen(false);
+          setIsFriendsOpen(false);
+
           setReturnTo(null);
           setIsCreateQuestOpen(true);
           setIsPickingLocation(false);
         }}
         onFavorites={() => {
-          setIsFavoritesOpen((prev) => !prev);
+          setIsFavoritesOpen((previous) => !previous);
+          setIsExploreOpen(false);
+          setIsFriendsOpen(false);
         }}
         onFriends={() => {
-          setIsFavoritesOpen(false); 
+          setIsFriendsOpen((previous) => !previous);
+          setIsFavoritesOpen(false);
+          setIsExploreOpen(false);
         }}
-        onExplore={() => setIsExploreOpen((previous) => !previous)}
+        onExplore={() => {
+          setIsExploreOpen((previous) => !previous);
+          setIsFavoritesOpen(false);
+          setIsFriendsOpen(false);
+        }}
       />
 
       <FavoritesPanel
@@ -114,6 +133,11 @@ function HomePage() {
           setSearchedQuest(quest);
           setIsExploreOpen(false);
         }}
+      />
+
+      <FriendsTab
+        isOpen={isFriendsOpen}
+        onClose={() => setIsFriendsOpen(false)}
       />
 
       {isCreateQuestOpen && (

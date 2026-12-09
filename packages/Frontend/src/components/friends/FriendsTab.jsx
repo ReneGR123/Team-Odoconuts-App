@@ -401,65 +401,60 @@ export function FriendsTab({ isOpen, onClose }) {
     }
 
     return (
-        <div className="friends-overlay" onClick={onClose}>
-            <div className="overlay-Bg">
-                <div
-                    className="friends-container"
-                    onClick={(e) => e.stopPropagation()}
-                >
-                    <div className="friends-header">
-                        <h2>Questers</h2>
-                        <button type="button" onClick={onClose}>
-                            Close
+        <div className="friends-overlay">
+            <div className="friends-container">
+                <div className="friends-header">
+                    <h2>Questers</h2>
+                    <button type="button" onClick={onClose}>
+                        Close
+                    </button>
+                </div>
+                <div className="friend-nav">
+                    <div>
+                        <button
+                            className={activeSection === "add" ? "active" : ""}
+                            type="button"
+                            onClick={() => switchSection("add")}
+                        >
+                            Add Questers
                         </button>
                     </div>
-                    <div className="friend-nav">
-                        <div>
-                            <button
-                                className={activeSection === "add" ? "active" : ""}
-                                type="button"
-                                onClick={() => switchSection("add")}
-                            >
-                                Add Questers
-                            </button>
-                        </div>
 
-                        <div>
-                            <button
-                                className={activeSection === "friends" ? "active" : ""}
-                                type="button"
-                                onClick={() => switchSection("friends")}
-                            >
-                                Fellow Questers
-                            </button>
-                        </div>
+                    <div>
+                        <button
+                            className={activeSection === "friends" ? "active" : ""}
+                            type="button"
+                            onClick={() => switchSection("friends")}
+                        >
+                            Fellow Questers
+                        </button>
                     </div>
-                    <hr className="custom-line" />
-                    <div className="friends-search-field">
-                        <form onSubmit={(e) => e.preventDefault()}>
-                            <label htmlFor="search" className="friend-search" />
-                            <input
-                                type="text"
-                                id="search"
-                                name="friend-search"
-                                placeholder={
-                                    activeSection === "add"
-                                        ? "Discover other questers"
-                                        : "Search your fellow questers"
-                                }
-                                autoComplete="off"
-                                value={searchText}
-                                onChange={handleSearchChange}
-                            />
-                        </form>
-                    </div>
-                    <div className="friends-section">
-                        {actionError && (
-                            <p className="friends-message friends-error">{actionError}</p>
-                        )}
-                        {activeSection === "add" && renderAddSection()}
-                        {activeSection === "friends" && renderFriendsSection()}
-                    </div>
+                </div>
+                <hr className="custom-line" />
+                <div className="friends-search-field">
+                    <form onSubmit={(e) => e.preventDefault()}>
+                        <label htmlFor="search" className="friend-search" />
+                        <input
+                            type="text"
+                            id="search"
+                            name="friend-search"
+                            placeholder={
+                                activeSection === "add"
+                                    ? "Discover other questers"
+                                    : "Search your fellow questers"
+                            }
+                            autoComplete="off"
+                            value={searchText}
+                            onChange={handleSearchChange}
+                        />
+                    </form>
+                </div>
+                <div className="friends-section">
+                    {actionError && (
+                        <p className="friends-message friends-error">{actionError}</p>
+                    )}
+                    {activeSection === "add" && renderAddSection()}
+                    {activeSection === "friends" && renderFriendsSection()}
                 </div>
             </div>
         </div>
