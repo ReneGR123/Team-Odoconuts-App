@@ -14,7 +14,7 @@ router.get("/quests-completed", requireAuth, async (req, res) => {
 	if (error) {
 		console.error("Error loading leaderboard:", error); 
 		return res.status(500).json({
-			error: "Could not lead leaderboard.", 
+			error: "Could not load leaderboard.", 
 		}); 
 	}
 
@@ -67,13 +67,13 @@ router.get("/quests-created", requireAuth, async (req, res) => {
 	if (questsError) {
 		console.error("Error loading created quests:", questsError);
 		return res.status(500).json({
-			error: "Coul not load created quests.",
+			error: "Could not load created quests.",
 		});
 	}
 
 	const { data: users, error: usersError } = await supabase
 	.from("users")
-	.select("id, usernames");
+	.select("id, username");
 
 	if (usersError) {
 		console.error("Error loading leaderboard users:", usersError);
