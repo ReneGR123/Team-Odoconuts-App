@@ -26,7 +26,8 @@ function HomePage() {
   const [searchResults, setSearchResults] = useState({
 	  quests: [], 
 	  regions: [], 
-  }); 
+  });
+  const [questRefreshKey, setQuestRefreshKey] = useState(0); 
   const [searchedQuest, setSearchedQuest] = useState(null);
   const [searchedRegion, setSearchedRegion] = useState(null); 
   const [activeTagSlug, setActiveTagSlug] = useState(null);
@@ -62,6 +63,7 @@ function HomePage() {
         searchedQuest={searchedQuest}
 	searchedRegion={searchedRegion}
         activeTagSlug={activeTagSlug}
+	refreshKey={questRefreshKey}
       />
 
       <TopBar 
@@ -118,6 +120,9 @@ function HomePage() {
               pickedLocation={pickedLocation}
               onChooseLocation={() => setIsPickingLocation(true)}
               onClose={closeCreateQuest}
+	      onQuestCreated={() => {
+		      setQuestRefreshKey((current) => current + 1); 
+	      }}
             />
           </div>
         </div>

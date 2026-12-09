@@ -97,7 +97,7 @@ function ProfilePage() {
   }
 
   loadProfile();
-}, [isOwnProfile]); 
+}, [isOwnProfile, location.key]); 
 
 	useEffect(() => {
            async function loadFavorites() {
@@ -141,7 +141,7 @@ function ProfilePage() {
 	   }
 
 	   loadCompletedQuests(); 
-	}, [isOwnProfile]); 
+	}, [isOwnProfile, location.key]); 
 
 	// someone else's page: load their name, picture, and quests
 	useEffect(() => {
@@ -301,7 +301,11 @@ function ProfilePage() {
 
        setQuests((currentQuests) =>
           currentQuests.filter((currentQuest) => currentQuest.id !== quest.id));
-    } catch (error) {
+
+       setCompletedQuests((currentCompleted) => 
+	       currentCompleted.filter(
+		       (completed) => completed.quest?.id !== quest.id)); 
+       }  catch (error) {
        console.error("Could not delete quest:", error.message);
    }
 }

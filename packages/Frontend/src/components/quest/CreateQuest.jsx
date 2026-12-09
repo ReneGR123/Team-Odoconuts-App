@@ -78,12 +78,17 @@ function WheelPicker({ label, max, value, onChange }) {
     );
 }
  
-// initialDraft: what was already filled in, when coming back from picking a spot on the map
-function CreateQuest({ pickedLocation, onChooseLocation, onClose, initialDraft = null }) {
-    const [title, setTitle] = useState(initialDraft?.title ?? "");
-    const [description, setDescription] = useState(initialDraft?.description ?? "");
-    const [locationName, setLocationName] = useState(initialDraft?.locationName ?? "");
-    const [photos, setPhotos] = useState(initialDraft?.photos ?? []);
+function CreateQuest({
+	pickedLocation, 
+	onChooseLocation, 
+	onClose, 
+	onQuestCreated, 
+	initialDraft = null, 
+}) {
+	const [title, setTitle] = useState(initialDraft?.title ?? ""); 
+	const [description, setDescription] = useState(initialDraft?.description ?? ""); 
+	const [locationName, setLocationName] = useState(initialDraft?.locationName ?? ""); 
+	const [photos, setPhotos] = useState(initialDraft?.photos ?? []);
     const [tags, setTags] = useState([]);
     const [selectedTagIds, setSelectedTagIds] = useState(initialDraft?.selectedTagIds ?? []);
 
@@ -194,8 +199,9 @@ function CreateQuest({ pickedLocation, onChooseLocation, onClose, initialDraft =
                 longitude: pickedLocation.longitude,
                 selectedTagIds,            
             });
+	    onQuestCreated?.();
+	    onClose();
 
-	    
 	    //adding multiple photos to one quest
 	    if (photos.length > 0) {
 		for (const photo of photos) {
@@ -213,7 +219,6 @@ function CreateQuest({ pickedLocation, onChooseLocation, onClose, initialDraft =
         } catch (error) {
             console.error(error.message);
         }
-        onClose();
     }
 
 
