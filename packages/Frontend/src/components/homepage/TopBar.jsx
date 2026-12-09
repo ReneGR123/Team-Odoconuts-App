@@ -6,7 +6,7 @@ import icon from "../../assets/Hand-Rated.svg";
 import { useEffect, useRef, useState } from "react"; 
 import { tagCatalog } from "../tags/tagCatalog";
 
-function TopBar({ onSearch, searchResults = { quests: [], regions: [] }, onSelectQuest, onSelectRegion, activeTagSlug, onTagClick }) {
+function TopBar({ onSearch, searchResults = { quests: [], regions: [] }, onSelectQuest, onSelectRegion, activeTagSlugs, onTagClick }) {
   const navigate = useNavigate(); 
   const [searchText, setSearchText] = useState("");
   const [isSearchOpen, setIsSearchOpen] = useState(false); 
@@ -52,9 +52,9 @@ function TopBar({ onSearch, searchResults = { quests: [], regions: [] }, onSelec
           className="search-bar"
           type="text"
           placeholder="where to..."
-	  value={searchText}
-	  onFocus={() => setIsSearchOpen(true)}
-	  onChange={(event) => { 
+		value={searchText}
+		onFocus={() => setIsSearchOpen(true)}
+		onChange={(event) => { 
 	     const value = event.target.value; 
 	     setSearchText(value); 
              setIsSearchOpen(true); 
@@ -128,14 +128,14 @@ function TopBar({ onSearch, searchResults = { quests: [], regions: [] }, onSelec
       <div className="filter-container">
         {tagCatalog.map((tag) => {
           const TagIcon = tag.Icon;
-          const isActive = activeTagSlug === tag.slug;
+          const isActive = activeTagSlugs.includes(tag.slug);
 
         return (
           <button
             key={tag.slug}
             type="button"
             className={`filter-button ${isActive ? "active" : ""}`}
-            onClick={() => onTagClick(isActive ? null : tag.slug)}
+            onClick={() => onTagClick(tag.slug)}
             style={{ "--tag-color": tag.color }}
           >
           <TagIcon size={26} />

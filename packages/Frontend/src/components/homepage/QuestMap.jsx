@@ -27,7 +27,7 @@ import RatedSlap from "../../assets/Hand-Rated.svg";
 // configure the map worker for vite
 setWorkerUrl(workerUrl);
 
-function QuestMap({isPickingLocation, pickedLocation, onPickLocation, activeTagSlug, searchQuery, onSearchResults, searchedQuest, searchedRegion, refreshKey, }) {
+function QuestMap({isPickingLocation, pickedLocation, onPickLocation, activeTagSlugs, searchQuery, onSearchResults, searchedQuest, searchedRegion, refreshKey, }) {
 
         // lets us move the map from code (flyTo)
         const mapRef = useRef(null);
@@ -36,7 +36,7 @@ function QuestMap({isPickingLocation, pickedLocation, onPickLocation, activeTagS
         const [territories,setTerritories] = useState([]);
         // id of the territory we're filtering to, null = show every quest
         const [regionFilter, setRegionFilter] = useState(null);
-	const navigate = useNavigate();
+		const navigate = useNavigate();
 
         const features = territories.map((territory) => ({
                 type: "Feature",
@@ -208,17 +208,21 @@ function QuestMap({isPickingLocation, pickedLocation, onPickLocation, activeTagS
                 loadTerritories();
         }, []);
         
+		const selectedTagSlugs = activeTagSlugs ?? [];
+
         const visibleQuests = quests.filter((quest) => {
-                const matchesSelectedTag =
-                        !activeTagSlug ||
-                        quest.questTags?.some(
-                                (questTag) => questTag.tag?.slug === activeTagSlug
-                        );
+                const matchesSelectedTags =
+					selectedTagSlugs.length === 0 ||
+					selectedTagSlugs.every((selectedSlug) =>
+						quest.questTags?.some(
+						(questTag) => questTag.tag?.slug === selectedSlug
+						)
+					);
 
                 const matchesSelectedRegion =
                         !regionFilter || String(quest.territoryID) === String(regionFilter);
 
-                return matchesSelectedTag && matchesSelectedRegion;
+                return matchesSelectedTags && matchesSelectedRegion;
         });
 
 	useEffect(() => {
@@ -228,12 +232,19 @@ function QuestMap({isPickingLocation, pickedLocation, onPickLocation, activeTagS
 		  if (!search) {
 			  return true; 
 		  }
-		  return (
-			  quest.title?.toLowerCase().includes(search) ||
-			  quest.description?.toLowerCase().includes(search) ||
-			  quest.location?.name?.toLowerCase().includes(search) ||
-			  quest.location?.address?.toLowerCase().includes(search)
-		  );
+		  const matchesTag = quest.questTags?.some(
+			(questTag) =>
+				questTag.tag?.label?.toLowerCase().includes(search) ||
+				questTag.tag?.slug?.toLowerCase().includes(search)
+			);
+
+			return (
+			quest.title?.toLowerCase().includes(search) ||
+			quest.description?.toLowerCase().includes(search) ||
+			quest.location?.name?.toLowerCase().includes(search) ||
+			quest.location?.address?.toLowerCase().includes(search) ||
+			matchesTag
+			);
 	  });
 
 	  const filteredRegions = territories.filter((territory) => {
@@ -325,6 +336,11 @@ function QuestMap({isPickingLocation, pickedLocation, onPickLocation, activeTagS
                                         (feature) => feature.layer?.id === "territory-fill"
                                 );
 
+								if (selectedQuest) {
+									setSelectedQuest(null);
+									return;
+								}
+
                                 if (clickedTerritory) {
                                         setRegionFilter(clickedTerritory.properties.id);
                                         setSelectedQuest(null);
@@ -335,17 +351,46 @@ function QuestMap({isPickingLocation, pickedLocation, onPickLocation, activeTagS
                                 }}
                 >
 
-                {visibleQuests.filter((quest) => quest.location).map((quest) => {const visualTag = tagCatalog.find((tag) => tag.slug === quest.primaryTag?.slug); 
-                        const QuestIcon = visualTag?.Icon;
+                {visibleQuests.filter((quest) => quest.location).map((quest) => {
+					const selectedVisualTag = (activeTagSlugs ?? [])
+						.map((slug) => tagCatalog.find((tag) => tag.slug === slug))
+						.find(
+						(tag) =>
+							tag &&
+							quest.questTags?.some(
+							(questTag) => questTag.tag?.slug === tag.slug
+							)
+						);
 
-                        return (
-                                <Marker key={quest.id} longitude={quest.location.longitude} latitude={quest.location.latitude} onClick={(event) => {event.originalEvent.stopPropagation(); setSelectedQuest(quest);}}>
-                                        <button type="button" className="quest-marker" style={{ color: visualTag?.color }}>
-                                                {QuestIcon ? <QuestIcon size={22} /> : "⚔"}
-                                        </button>
-                                </Marker>
-                        );
-                        })}
+					const visualTag =
+						selectedVisualTag ??
+						tagCatalog.find((tag) => tag.slug === quest.primaryTag?.slug);
+
+					const QuestIcon = visualTag?.Icon;
+
+					return (
+						<Marker
+						key={quest.id}
+						longitude={quest.location.longitude}
+						latitude={quest.location.latitude}
+						onClick={(event) => {
+							event.originalEvent.stopPropagation();
+
+							setSelectedQuest((currentQuest) =>
+							currentQuest?.id === quest.id ? null : quest
+							);
+						}}
+						>
+						<button
+							type="button"
+							className="quest-marker"
+							style={{ color: visualTag?.color }}
+						>
+							{QuestIcon ? <QuestIcon size={22} /> : "⚔"}
+						</button>
+						</Marker>
+					);
+				})}
                 <Source id="territories" type="geojson" data={territoryGeoJSON}>
                         {/* each territory is shaded with its own color from territoryColors.js */}
                         <Layer id="territory-fill" type="fill" paint={{ "fill-color": ["get", "color"], "fill-opacity": 0.2 }} />
@@ -418,42 +463,43 @@ function QuestMap({isPickingLocation, pickedLocation, onPickLocation, activeTagS
 			   </p>
 
 			   </h2>
-			  <div className="quest-popup-slaps">
-                                 {[1, 2, 3, 4, 5].map((value) => (
-                                         <img
-                                           key={value}
-                                           src={
-                                                   value <= (selectedQuest.slaps ?? 0)
-                                                     ? RatedSlap
-                                                     : defaultSlap
-                                           }
-                                           alt=""
-                                         />
-                                 ))}
-                            </div>
-			      <div className="quest-tags">
-                                        {selectedQuest.questTags?.map((questTag) => {
-                                        const visualTag = tagCatalog.find(
-                                        (item) => item.slug === questTag.tag?.slug
-                                        );
+			<div className="quest-popup-slaps">
+            	{[1, 2, 3, 4, 5].map((value) => (
+                     <img
+                        key={value}
+                        src={
+                             value <= (selectedQuest.slaps ?? 0)
+                            ? RatedSlap
+                            : defaultSlap
+                        }
+                        alt=""
+                    />
+                ))}
+            </div>
+			
+			<div className="quest-tags">
+				{selectedQuest.questTags?.map((questTag) => {
+					const visualTag = tagCatalog.find(
+					(tag) => tag.slug === questTag.tag?.slug
+					);
 
-                                        const TagIcon = visualTag?.Icon;
+					const TagIcon = visualTag?.Icon;
 
-                                        return (
-                                        <span
-                                                key={questTag.tag?.id}
-                                                className="quest-tag"
-                                                style={{
-                                                borderColor: visualTag?.color,
-                                                color: visualTag?.color,
-                                                }}
-                                        >
-                                                {TagIcon && <TagIcon size={16} />}
-                                                {questTag.tag?.label}
-                                        </span>
-                                        );
-                                        })}
-                                        </div>
+					return (
+					<span
+						key={questTag.tag?.id}
+						className="quest-tag"
+						style={{
+						borderColor: visualTag?.color,
+						color: visualTag?.color,
+						}}
+					>
+						{TagIcon && <TagIcon size={16} />}
+						{questTag.tag?.label}
+					</span>
+					);
+				})}
+			</div>
 
                            <p className="quest-popup-description">
 			        {selectedQuest.description}

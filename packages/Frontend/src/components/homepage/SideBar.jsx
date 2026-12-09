@@ -8,12 +8,10 @@ import {
   Sparkles,
 } from "lucide-react";
 
-import { FriendsTab } from "../friends/FriendsTab";
 import { Leaderboard } from "../leaderboard/Leaderboard";
 import "./SideBar.css";
 
 function SideBar({ onCreateQuest, onFavorites, onFriends, onExplore }) {
-  const [isOverlayOpen, setIsOverlayOpen] = useState(false);
   // Hall of Fame overlay
   const [isLeaderboardOpen, setIsLeaderboardOpen] = useState(false);
 
@@ -40,18 +38,10 @@ function SideBar({ onCreateQuest, onFavorites, onFriends, onExplore }) {
       <button
         className="sidebar-button"
         aria-label="Friends"
-        onClick={() => {
-		setIsOverlayOpen((prev) => !prev); 
-		onFriends(); 
-	}}
+        onClick={onFriends}
       >
         <Users />
       </button>
-
-      <FriendsTab
-        isOpen={isOverlayOpen}
-        onClose={() => setIsOverlayOpen(false)}
-      />
 
       <button
         className="sidebar-button"
