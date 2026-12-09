@@ -32,7 +32,8 @@ router.get("/recent", async (req, res) => {
       territory:territory(id, name),
       photos:questPhotos(id, storagePath),
       primaryTag:tags!quests_primaryTagID_fkey(id, slug, label),
-      questTags(tag:tags(id, slug, label))
+      questTags(tag:tags(id, slug, label)),
+      creator:users!quests_creatorID_fkey(id, username)
     `)
     .order("created_at", { ascending: false })
     .limit(20);

@@ -91,3 +91,32 @@
   color: #555;
   font-size: 14px;
 }
+
+.explore-quest-creator {
+  margin: 6px 0;
+  color: #555;
+  font-size: 14px;
+}
+
+.explore-quest-creator-link {
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.explore-quest-slaps {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  margin: 0.4rem 0;
+}
+
+.explore-quest-slaps img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}

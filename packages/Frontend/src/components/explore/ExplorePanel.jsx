@@ -1,34 +1,36 @@
-import { useEffect, useRef, useState } from "react";import { getRecentQuests } from "../../services/questService";
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { getRecentQuests } from "../../services/questService";
+import defaultSlap from "../../assets/Hand-Default.svg";
+import RatedSlap from "../../assets/Hand-Rated.svg";
 import "./ExplorePanel.css";
 
 function formatEstimatedTime(totalMinutes) {
   const minutes = Math.round(Number(totalMinutes));
 
-  if (minutes < 60) {
-    return `${minutes} min`;
-  }
-
-  const hours = Math.floor(minutes / 60);
+  const days = Math.floor(minutes / (24 * 60));
+  const hours = Math.floor((minutes % (24 * 60)) / 60);
   const remainingMinutes = minutes % 60;
 
-  if (remainingMinutes === 0) {
-    return `${hours} ${hours === 1 ? "hour" : "hours"}`;
-  }
-
-  return `${hours} ${hours === 1 ? "hour" : "hours"} ${remainingMinutes} min`;
+  return [
+    days > 0 && `${days} ${days === 1 ? "day" : "days"}`,
+    hours > 0 && `${hours} ${hours === 1 ? "hour" : "hours"}`,
+    remainingMinutes > 0 &&
+      `${remainingMinutes} ${remainingMinutes === 1 ? "minute" : "minutes"}`,
+  ]
+    .filter(Boolean)
+    .join(" ");
 }
 
 function ExplorePanel({ isOpen, onClose, onSelectQuest }) {
   const [quests, setQuests] = useState([]);
   const [error, setError] = useState("");
-  const panelRef = useRef(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
-    if (!isOpen) {
-      return;
-    }
-
     async function loadRecentQuests() {
+      if (!isOpen) return;
+
       try {
         const data = await getRecentQuests();
         setQuests(data);
@@ -41,31 +43,16 @@ function ExplorePanel({ isOpen, onClose, onSelectQuest }) {
     loadRecentQuests();
   }, [isOpen]);
 
-  useEffect(() => {
-    if (!isOpen) {
-      return;
-    }
-
-    function closeWhenClickedOutside(event) {
-      if (!panelRef.current?.contains(event.target)) {
-        onClose();
-      }
-    }
-
-    document.addEventListener("mousedown", closeWhenClickedOutside);
-
-    return () => {
-      document.removeEventListener("mousedown", closeWhenClickedOutside);
-    };
-  }, [isOpen, onClose]);
-
   if (!isOpen) {
     return null;
   }
 
   return (
-    <div className="explore-overlay">
-      <section ref={panelRef} className="explore-panel">
+    <div className="explore-overlay" onClick={onClose}>
+      <div
+        className="explore-panel"
+        onClick={(event) => event.stopPropagation()}
+      >
         <div className="explore-header">
           <div>
             <h2>Explore</h2>
@@ -76,7 +63,6 @@ function ExplorePanel({ isOpen, onClose, onSelectQuest }) {
             type="button"
             className="explore-close"
             onClick={onClose}
-            aria-label="Close Explore"
           >
             ×
           </button>
@@ -86,24 +72,50 @@ function ExplorePanel({ isOpen, onClose, onSelectQuest }) {
 
         <div className="explore-list">
           {quests.map((quest) => (
-            <button
+            <div
               key={quest.id}
-              type="button"
               className="explore-quest-card"
               onClick={() => onSelectQuest(quest)}
             >
               <h3>{quest.title}</h3>
 
-              {quest.description && <p>{quest.description}</p>}
+              {quest.creator && (
+                <p className="explore-quest-creator">
+                  by:{" "}
+                  <button
+                    type="button"
+                    className="explore-quest-creator-link"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      onClose();
+                      navigate(`/profile/${quest.creator.id}`);
+                    }}
+                  >
+                    {quest.creator.username}
+                  </button>
+                </p>
+              )}
+
+              <div className="explore-quest-slaps">
+                {[1, 2, 3, 4, 5].map((value) => (
+                  <img
+                    key={value}
+                    src={value <= (quest.slaps ?? 0) ? RatedSlap : defaultSlap}
+                    alt=""
+                  />
+                ))}
+              </div>
+
+              <p>{quest.description}</p>
 
               <div className="explore-quest-details">
-                <span>⏱ {formatEstimatedTime(quest.estTime)}</span>
-                <span>{quest.location?.name || quest.location?.address}</span>
+                <span>⏱ {formatEstimatedTime(quest.estTime) || "0 minutes"}</span>
+                <span>📍 {quest.location?.name}</span>
               </div>
-            </button>
+            </div>
           ))}
         </div>
-      </section>
+      </div>
     </div>
   );
 }
