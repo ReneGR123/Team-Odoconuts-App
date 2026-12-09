@@ -376,7 +376,7 @@ function QuestMap({isPickingLocation, pickedLocation, onPickLocation, activeTagS
 				  onClick={(event) => {
 					  event.originalEvent.stopPropagation(); 
 
-					  setSelectedQuest((current) => 
+					  setSelectedQuest((currentQuest) => 
 						  currentQuest?.id === quest.id ? null : quest 
 					  ); 
 				  }}
