@@ -1,0 +1,122 @@
+.explore-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+}
+
+.explore-panel {
+  position: absolute;
+  top: 120px;
+  left: 105px;
+  width: 620px;
+  height: 600px;
+
+  padding: 28px 32px;
+  box-sizing: border-box;
+  overflow-y: auto;
+
+  background: white;
+  border-radius: 30px;
+
+  pointer-events: auto;
+
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.explore-panel::-webkit-scrollbar {
+  display: none;
+}
+
+.explore-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.explore-header h2 {
+  margin: 0;
+  color: black;
+  font-size: 28px;
+}
+
+.explore-header p {
+  margin: 6px 0 0;
+  color: #555;
+}
+
+.explore-close {
+  background: none;
+  border: none;
+  color: black;
+  font-size: 30px;
+  cursor: pointer;
+}
+
+.explore-list {
+  margin-top: 30px;
+}
+
+.explore-quest-card {
+  width: 100%;
+  margin-bottom: 18px;
+  padding: 18px 20px;
+
+  text-align: left;
+  cursor: pointer;
+
+  background: #f3f3f3;
+  border: none;
+  border-radius: 14px;
+}
+
+.explore-quest-card h3 {
+  margin: 0 0 10px;
+  color: #222;
+  font-size: 20px;
+}
+
+.explore-quest-card p {
+  margin: 6px 0;
+  color: #555;
+  font-size: 14px;
+}
+
+.explore-quest-details {
+  display: flex;
+  gap: 20px;
+  margin-top: 14px;
+
+  color: #555;
+  font-size: 14px;
+}
+
+.explore-quest-creator {
+  margin: 6px 0;
+  color: #555;
+  font-size: 14px;
+}
+
+.explore-quest-creator-link {
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.explore-quest-slaps {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  margin: 0.4rem 0;
+}
+
+.explore-quest-slaps img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
