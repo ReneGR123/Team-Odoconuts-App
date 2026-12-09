@@ -10,15 +10,23 @@ import {
 import { Leaderboard } from "../leaderboard/Leaderboard";
 import "./SideBar.css";
 
-function SideBar({ onCreateQuest, onFavorites, onFriends, onExplore }) {
+// activePanel: which panel is open right now ("create", "explore", "friends",
+// "favorites", or null), so its button can stay purple
+function SideBar({ onCreateQuest, onFavorites, onFriends, onExplore, activePanel }) {
   // Hall of Fame overlay
   const [isLeaderboardOpen, setIsLeaderboardOpen] = useState(false);
+
+  // the button for the open panel gets the "active" class, which keeps it purple
+  function buttonClass(isActive) {
+    return `sidebar-button ${isActive ? "active" : ""}`;
+  }
 
   return (
     <div className="side-bar">
       <button
-        className="sidebar-button"
+        className={buttonClass(activePanel === "create")}
         aria-label="Add Quest"
+        aria-pressed={activePanel === "create"}
         onClick={onCreateQuest}
       >
         <Plus />
@@ -27,32 +35,36 @@ function SideBar({ onCreateQuest, onFavorites, onFriends, onExplore }) {
       <div className="sidebar-divider"></div>
 
       <button
-        className="sidebar-button"
+        className={buttonClass(activePanel === "explore")}
         aria-label="Explore"
+        aria-pressed={activePanel === "explore"}
         onClick={onExplore}
       >
         <Compass />
       </button>
 
       <button
-        className="sidebar-button"
+        className={buttonClass(activePanel === "friends")}
         aria-label="Friends"
+        aria-pressed={activePanel === "friends"}
         onClick={onFriends}
       >
         <Users />
       </button>
 
       <button
-        className="sidebar-button"
+        className={buttonClass(activePanel === "favorites")}
         aria-label="Favorites"
+        aria-pressed={activePanel === "favorites"}
         onClick={onFavorites}
       >
         <Heart />
       </button>
 
       <button
-        className="sidebar-button"
+        className={buttonClass(isLeaderboardOpen)}
         aria-label="Leaderboard"
+        aria-pressed={isLeaderboardOpen}
         onClick={() => setIsLeaderboardOpen(true)}
       >
         <BarChart3 />

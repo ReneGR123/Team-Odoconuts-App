@@ -4,6 +4,7 @@ import { getRecentQuests } from "../../services/questService";
 import defaultSlap from "../../assets/Hand-Default.svg";
 import RatedSlap from "../../assets/Hand-Rated.svg";
 import "./ExplorePanel.css";
+import { CloseButton } from "../common/CloseButton";
 
 function formatEstimatedTime(totalMinutes) {
   const minutes = Math.round(Number(totalMinutes));
@@ -59,13 +60,7 @@ function ExplorePanel({ isOpen, onClose, onSelectQuest }) {
             <p>Recently created quests</p>
           </div>
 
-          <button
-            type="button"
-            className="explore-close"
-            onClick={onClose}
-          >
-            ×
-          </button>
+          <CloseButton label="Close explore" onClick={onClose} />
         </div>
 
         {error && <p>{error}</p>}

@@ -5,6 +5,7 @@ import { getTags } from "../../services/tagService";
 import { tagCatalog } from "../tags/tagCatalog"; 
 import defaultSlap from "../../assets/Hand-Default.svg";
 import RatedSlap from "../../assets/Hand-Rated.svg";
+import { CloseButton } from "../common/CloseButton";
 
 const WHEEL_ITEM_HEIGHT = 44;
 
@@ -226,13 +227,7 @@ function EditQuest({ quest, onSave, onClose }) {
 	       <div className="quest-header">
 	         <h2>Edit Quest</h2>
 
-	         <button
-	    	    type="button"
-	    	    className="close-button"
-	    	    onClick={onClose}
-	    	 >
-	    		Close
-	         </button>
+	         <CloseButton label="Close" onClick={onClose} />
 	    	</div>
 	    	
 	    	<form className="quest-form" onSubmit={handleSubmit}>

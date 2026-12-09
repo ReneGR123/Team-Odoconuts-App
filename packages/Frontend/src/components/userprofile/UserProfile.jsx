@@ -1,5 +1,5 @@
 import { useNavigate, useParams, useLocation } from "react-router-dom";
-import { ArrowLeft, BookOpen, Heart, Pencil, Footprints, Users, BarChart3, Plus, Menu, X, LogOut } from "lucide-react";
+import { ArrowLeft, BookOpen, Heart, Pencil, Footprints, Users, BarChart3, Plus, Menu, LogOut } from "lucide-react";
 import "./UserProfile.css";
 import QuestCard from "../quest/QuestCard";
 import EditQuest from "../quest/EditQuest";
@@ -18,6 +18,7 @@ import { FellowQuesters } from "../friends/FellowQuesters";
 import CreateQuest from "../quest/CreateQuest";
 import { saveQuestDraft, getQuestDraft, clearQuestDraft } from "../../services/questDraft";
 import { Leaderboard } from "../leaderboard/Leaderboard";
+import { CloseButton } from "../common/CloseButton";
 
 function UserProfile() {
 	const { userID } = useParams();
@@ -346,9 +347,7 @@ function ProfilePage() {
 	      )}
 	      <h2>{menuView === "questers" ? "Questers" : "Menu"}</h2>
 	    </div>
-	    <button className="profile-menu-close" aria-label="Close menu" onClick={closeMenu}>
-	      <X />
-	    </button>
+	    <CloseButton label="Close menu" onClick={closeMenu} />
 	  </div>
 
 	  {menuView === "questers" ? (

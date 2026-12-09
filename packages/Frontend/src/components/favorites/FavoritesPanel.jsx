@@ -3,6 +3,7 @@ import { getFavoriteQuests } from "../../services/favoriteService";
 import "./FavoritesPanel.css"; 
 import defaultSlap from "../../assets/Hand-Default.svg";
 import RatedSlap from "../../assets/Hand-Rated.svg";
+import { CloseButton } from "../common/CloseButton";
 import { useNavigate } from "react-router-dom"; 
 
 function FavoritesPanel({ isOpen, onClose, onSelectQuest }) {
@@ -37,9 +38,7 @@ function FavoritesPanel({ isOpen, onClose, onSelectQuest }) {
 		  <div className="favorites-header">
 		    <h2>Your Favorite Quests</h2>
 
-		    <button type="button" className="favorites-close" onClick={onClose}>
-			x 
-		    </button> 
+		    <CloseButton label="Close favorites" onClick={onClose} /> 
 		 </div>
 
 		<div className="favorites-list">

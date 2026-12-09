@@ -6,6 +6,7 @@ import { getTags } from "../../services/tagService";
 import { tagCatalog } from "../tags/tagCatalog";
 import defaultSlap from "../../assets/Hand-Default.svg";
 import RatedSlap from "../../assets/Hand-Rated.svg";
+import { CloseButton } from "../common/CloseButton";
 
 const WHEEL_ITEM_HEIGHT = 44; // keep in sync with --wheel-item in the CSS
 
@@ -226,9 +227,7 @@ function CreateQuest({
         <div className="quest-container">
                 <div className="quest-header">
                     <h2>Creating Quest in Region...</h2>
-                    <button type="button" onClick={onClose}>
-                        Close
-                    </button>
+                    <CloseButton label="Close" onClick={onClose} />
                 </div>
 
                 <form className="quest-form" onSubmit={handleSubmit}>

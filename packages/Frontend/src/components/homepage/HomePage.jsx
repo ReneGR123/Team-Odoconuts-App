@@ -91,6 +91,14 @@ function HomePage() {
 	  />
 
       <SideBar
+        // which panel is open, so the sidebar can keep its button purple
+        activePanel={
+          isCreateQuestOpen ? "create"
+          : isExploreOpen ? "explore"
+          : isFriendsOpen ? "friends"
+          : isFavoritesOpen ? "favorites"
+          : null
+        }
         onCreateQuest={() => {
           setIsFavoritesOpen(false);
           setIsExploreOpen(false);

@@ -161,7 +161,6 @@
   color: white;
 }
 
-/* Profile */
 .profile-button {
   width: 64px;
   height: 64px;
@@ -170,6 +169,16 @@
   border: none;
   border-radius: 999px;
   cursor: pointer;
+
+  /* the app's main purple with a white person icon */
+  background-color: var(--accent);
+  color: white;
+  transition: background-color 0.2s ease;
+}
+
+/* a little darker on hover */
+.profile-button:hover {
+  background-color: color-mix(in srgb, var(--accent) 85%, black);
 }
 
 .profile-button svg {
