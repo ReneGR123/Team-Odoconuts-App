@@ -125,3 +125,20 @@
     height: 20px;
     object-fit: contain;
 }
+
+.region-quest-creator {
+    display: block;
+    margin: 4px 0 12px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #666;
+}
+
+.region-quest-creator-link {
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.region-quest-creator-link:hover {
+    text-decoration: none;
+}

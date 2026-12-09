@@ -484,6 +484,7 @@ function ProfilePage() {
 	   <QuestCard key={favorite.questID} 
 		      quest={favorite.quest}
 		      initiallyFavorited={true}
+		      showCreator={true}
 		      onFavoriteChange={(questID, isFavorited) => {
 			   if (!isFavorited) {
 				  setFavoriteQuests((currentFavorites) => 

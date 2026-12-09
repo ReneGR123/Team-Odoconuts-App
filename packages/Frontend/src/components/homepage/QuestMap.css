@@ -106,6 +106,27 @@
   color: #222;
 }
 
+.map-quest-content-popup .quest-popup-creator {
+  margin: 4px 0 12px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #666;
+}
+
+.map-quest-content-popup .quest-popup-creator-link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.map-quest-content-popup .quest-popup-creator-link:hover {
+  text-decoration: none;
+}
+
 .map-quest-content-popup .quest-popup-description {
   margin: 0 0 18px;
 

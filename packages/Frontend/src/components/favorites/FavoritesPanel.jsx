@@ -3,9 +3,11 @@ import { getFavoriteQuests } from "../../services/favoriteService";
 import "./FavoritesPanel.css"; 
 import defaultSlap from "../../assets/Hand-Default.svg";
 import RatedSlap from "../../assets/Hand-Rated.svg";
+import { useNavigate } from "react-router-dom"; 
 
 function FavoritesPanel({ isOpen, onClose, onSelectQuest }) {
-	const [favoriteQuests, setFavoriteQuests] = useState([]); 
+	const [favoriteQuests, setFavoriteQuests] = useState([]);
+	const navigate = useNavigate();
 
 	useEffect(() => {
 		async function loadFavorites() {
@@ -65,6 +67,23 @@ function FavoritesPanel({ isOpen, onClose, onSelectQuest }) {
 				  >
 
 				  <h3>{favorite.quest.title}</h3>
+				      
+				     {favorite.quest.creator && (
+					     <p className="favorite-quest-creator">
+					       by:{" "}
+					        <button 
+					     	  type="button"
+					     	  className="favorite-quest-creator-link"
+					     	  onClick={(e) => {
+							  e.stopPropagation();
+							  onClose();
+							  navigate(`/profile/${favorite.quest.creator.id}`);
+						  }}
+					     >
+					     	{favorite.quest.creator.username}
+					       </button>
+					     </p>
+				     )}
 				   <div className="favorite-quest-slaps">
 					 {[1, 2, 3, 4, 5].map((value) => (
 						 <img

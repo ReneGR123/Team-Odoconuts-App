@@ -1,10 +1,13 @@
 import "./RegionOverlay.css";
 import defaultSlap from "../../assets/Hand-Default.svg";
 import RatedSlap from "../../assets/Hand-Rated.svg";
+import { useNavigate } from "react-router-dom";
 
 // Side panel listing every quest in one region.
 // Doesn't cover the map, so you can still pan around while it's open.
 function RegionOverlay({ isOpen, regionName, quests, selectedQuestId, onSelectQuest, onClose }) {
+    const navigate = useNavigate();
+
     if (!isOpen) {
         return null;
     }
@@ -51,6 +54,31 @@ function RegionOverlay({ isOpen, regionName, quests, selectedQuestId, onSelectQu
                                 onClick={() => onSelectQuest(quest)}
                             >
                                 <span className="region-quest-title">{quest.title}</span>
+
+			          {quest.creator && (
+					  <span className="region-quest-creator">
+					    by:{" "}
+					    <span
+					      className="region-quest-creator-link"
+					      role="link"
+					      tabIndex={0}
+					      onClick={(e) => {
+						      e.stopPropagation();
+						      navigate(`/profile/${quest.creator.id}`);
+					      }}
+					      onKeyDown={(e) => {
+						      if (e.key === "Enter" || e.key === " ") {
+							      e.preventDefault();
+							      e.stopPropagation();
+							      navigate(`/profile/${quest.creator.id}`);
+						      }
+					      }}
+					  >
+					      {quest.creator.username}
+					  </span>
+					</span>
+				  )}
+
 			      <div className="region-quest-slaps">
 			        {[1, 2, 3, 4, 5].map((value) => (
 					<img 
