@@ -1,10 +1,11 @@
 import "./Leaderboard.css";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Flag, Hourglass, PencilRuler, Star, Trophy, X } from "lucide-react";
+import { Flag, Hourglass, PencilRuler, Star, Trophy } from "lucide-react";
 import { getLeaderboards } from "../../services/leaderboardService";
 import { getProfilePictureUrl } from "../../services/photoService";
 import { useAuth } from "../../services/authContext";
+import { CloseButton } from "../common/CloseButton";
 
 // how many questers each column shows
 const TOP_COUNT = 10;
@@ -212,14 +213,7 @@ export function Leaderboard({ onClose }) {
                         </div>
                     </div>
 
-                    <button
-                        type="button"
-                        className="lb-close"
-                        aria-label="Close leaderboard"
-                        onClick={onClose}
-                    >
-                        <X />
-                    </button>
+                    <CloseButton label="Close leaderboard" onClick={onClose} />
                 </div>
 
                 <div className="lb-columns">

@@ -35,8 +35,17 @@
 
   font-size: 24px;
   cursor: pointer;
+
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
+/* the icon's lines turn purple on hover, and stay purple while that panel is open */
+.sidebar-button:hover,
+.sidebar-button.active {
+  color: var(--accent);
+}
+
+/* keep the light grey box behind the icon on hover, like before */
 .sidebar-button:hover {
   background: #f1f1f1;
 }

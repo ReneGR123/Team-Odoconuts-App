@@ -91,7 +91,6 @@
 }
 
 /* ---------- Buttons ---------- */
-.quest-header button,
 .quest-fields button {
     padding: 0.65rem 1rem;
     color: var(--color-text);
@@ -101,7 +100,6 @@
     cursor: pointer;
 }
 
-.quest-header button:hover,
 .quest-fields button:hover {
     background: var(--color-btn-bg-hover);
 }

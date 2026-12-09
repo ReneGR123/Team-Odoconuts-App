@@ -9,6 +9,7 @@ import {
     acceptFriend,
 } from "../../services/friendService";
 import { getProfilePictureUrl } from "../../services/photoService";
+import { CloseButton } from "../common/CloseButton";
 
 const sortByUsername = (a, b) =>
     (a.username ?? "").localeCompare(b.username ?? "");
@@ -405,9 +406,7 @@ export function FriendsTab({ isOpen, onClose }) {
             <div className="friends-container">
                 <div className="friends-header">
                     <h2>Questers</h2>
-                    <button type="button" onClick={onClose}>
-                        Close
-                    </button>
+                    <CloseButton label="Close questers" onClick={onClose} />
                 </div>
                 <div className="friend-nav">
                     <div>

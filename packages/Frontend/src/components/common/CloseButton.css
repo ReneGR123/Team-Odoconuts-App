@@ -1,0 +1,39 @@
+/* the X close button used everywhere (CloseButton.jsx) */
+.close-x {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+
+  width: 44px;
+  height: 44px;
+  padding: 0;
+
+  border: none;
+  border-radius: 12px;
+  background: none;
+  color: black;
+  cursor: pointer;
+
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.close-x:hover {
+  background-color: #f2f2f2;
+  transform: rotate(90deg);
+}
+
+.close-x svg {
+  width: 26px;
+  height: 26px;
+}
+
+/* no spin for people who turn off animations in their settings */
+@media (prefers-reduced-motion: reduce) {
+  .close-x {
+    transition: none;
+  }
+
+  .close-x:hover {
+    transform: none;
+  }
+}

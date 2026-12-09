@@ -1,6 +1,7 @@
 import "./RegionOverlay.css";
 import defaultSlap from "../../assets/Hand-Default.svg";
 import RatedSlap from "../../assets/Hand-Rated.svg";
+import { CloseButton } from "../common/CloseButton";
 import { useNavigate } from "react-router-dom";
 
 // Side panel listing every quest in one region.
@@ -21,9 +22,7 @@ function RegionOverlay({ isOpen, regionName, quests, selectedQuestId, onSelectQu
                         {quests.length} {quests.length === 1 ? "quest" : "quests"}
                     </p>
                 </div>
-                <button type="button" className="region-close" onClick={onClose}>
-                    Close
-                </button>
+                <CloseButton label="Close region" onClick={onClose} />
             </div>
 
             <hr className="region-line" />
