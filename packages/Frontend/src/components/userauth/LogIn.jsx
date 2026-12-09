@@ -3,8 +3,8 @@ import { logIn } from "../../services/authService";
 import "./SignLog.css";
 import { useNavigate } from "react-router-dom"; 
 import { Link } from "react-router-dom";
-import logo from "../../assets/SLAP_Logo.png";
-import patrick from "../../assets/dumb-patrick.png";
+import logo from "../../assets/SLAP_Logo.svg";
+import LoginCarousel from "./LoginCarousel";
 
 
 function LogIn() {
@@ -33,11 +33,12 @@ function LogIn() {
       <img className="Slap-logo-black" src={logo} alt="SLAP home" />
      </Link>
 
-      <img className="Patrick" src={patrick} alt="Dumb Patrick"/>
+      {/* feature videos on the right side */}
+      <LoginCarousel />
       <div className="signlog-content">
       <header className="header"> 
-        <h1>Wecome back Quester</h1>
-        <p>Lets get back to questing.</p>
+        <h1>Welcome back Quester</h1>
+        <p>Let's get back to questing.</p>
       </header>
 
     <form onSubmit={handleSubmit}>

@@ -2,7 +2,7 @@
 :root {
   --text: #08060d; 
   --bg: #fff;
-  --accent: #7A608A; 
+  --accent: #9971e9; 
 
 }
 
@@ -42,12 +42,3 @@ input {
   height: auto;
   z-index: 1000; 
 }
-
-.Patrick{
-  position: fixed;
-  left: 700px;
-  width: 1000px;
-  height: auto;
-  z-index: 1000; 
-}
-
