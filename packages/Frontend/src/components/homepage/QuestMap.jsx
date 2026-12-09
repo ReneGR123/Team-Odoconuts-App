@@ -380,36 +380,36 @@ function QuestMap({isPickingLocation, pickedLocation, onPickLocation, activeTagS
 							(questTag) => questTag.tag?.slug === tag.slug
 							)
 						);
+			const visualTag = 
+				selectedVisualTag ?? 
+				tagCatalog.find((tag) => tag.slug === quest.primaryTag?.slug); 
 
-					const visualTag =
-						selectedVisualTag ??
-						tagCatalog.find((tag) => tag.slug === quest.primaryTag?.slug);
+			const QuestIcon = visualTag?.Icon;
 
-					const QuestIcon = visualTag?.Icon;
 
-					return (
-						<Marker
-						key={quest.id}
-						longitude={quest.location.longitude}
-						latitude={quest.location.latitude}
-						onClick={(event) => {
-							event.originalEvent.stopPropagation();
+			return ( 
+				<Marker
+				  key={quest.id}
+				  longitude={quest.location.longitude}
+				  latitude={quest.location.latitude}
+				  onClick={(event) => {
+					  event.originalEvent.stopPropagation(); 
 
-							setSelectedQuest((currentQuest) =>
-							currentQuest?.id === quest.id ? null : quest
-							);
-						}}
-						>
-						<button
-							type="button"
-							className="quest-marker"
-							style={{ "--marker-color": visualTag?.color ?? "#555" }}
-						>
-							{QuestIcon ? <QuestIcon size={22} /> : "!"}
-						</button>
-						</Marker>
-					);
-				})}
+					  setSelectedQuest((currentQuest) => 
+						  currentQuest?.id === quest.id ? null : quest 
+					  ); 
+				  }}
+				>
+				  <button
+				    type="button"
+				    className="quest-marker"
+				    style={{ color: visualTag?.color }}
+				  >
+				    {QuestIcon ? <QuestIcon size={22} /> : "⚔"}
+				  </button>
+				</Marker>
+			);
+		})}
                 <Source id="territories" type="geojson" data={territoryGeoJSON}>
                         {/* each territory is shaded with its own color from territoryColors.js */}
                         <Layer id="territory-fill" type="fill" paint={{ "fill-color": ["get", "color"], "fill-opacity": 0.2 }} />
