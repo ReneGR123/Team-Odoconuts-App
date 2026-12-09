@@ -7,6 +7,12 @@ import { useNavigate } from "react-router-dom";
 // Doesn't cover the map, so you can still pan around while it's open.
 function RegionOverlay({ isOpen, regionName, quests, selectedQuestId, onSelectQuest, onClose }) {
     const navigate = useNavigate();
+    const ratedQuests = quests.filter((quest) => (quest.slaps ?? 0) > 0); 
+
+    const regionRating = 
+		ratedQuests.length > 0
+		  ? ratedQuests.reduce((total, quest) => total + quest.slaps, 0)
+		  / ratedQuests.length : 0; 
 
     if (!isOpen) {
         return null;
@@ -17,6 +23,18 @@ function RegionOverlay({ isOpen, regionName, quests, selectedQuestId, onSelectQu
             <div className="region-header">
                 <div>
                     <h2>{regionName ?? "Region"}</h2>
+
+	    	     <div className="region-rating">
+	    		{[1, 2, 3, 4, 5].map((value) => (
+				<img
+				  key={value}
+				  src={value <= Math.round(regionRating) ? RatedSlap : defaultSlap}
+				  alt=""
+				/>
+			))}
+	    		<span>{regionRating.toFixed(1)}</span>
+	             </div>
+
                     <p className="region-count">
                         {quests.length} {quests.length === 1 ? "quest" : "quests"}
                     </p>
