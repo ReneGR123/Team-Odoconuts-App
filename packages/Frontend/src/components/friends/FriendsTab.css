@@ -1,26 +1,18 @@
 .friends-overlay {
   position: fixed;
-  inset: 0;
-  z-index: 1000;
-  background: rgba(0, 0, 0, 0.5);
-  display: grid;
-  place-items: center;
-}
-
-.friends-overlay,
-.overlay-Bg {
-  background: transparent;
+  top: 120px;
+  left: 110px;
+  z-index: 20;
+  pointer-events: none;
 }
 
 .friends-container {
+  pointer-events: auto;
   box-sizing: border-box;
   width: 500px;
   height: 628px;
   padding: 8px 20px;
   background: white;
-  position: absolute;
-  top: 120px;
-  left: 110px;
   border-radius: 14px;
   display: flex;
   flex-direction: column;
