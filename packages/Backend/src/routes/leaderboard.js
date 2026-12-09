@@ -59,4 +59,57 @@ router.get("/quests-completed", requireAuth, async (req, res) => {
 	return res.json(leaderboard);
 }); 
 
+//get all the hours done by the authenticated user
+router.get("/hours-completed", requireAuth, async (req, res) => {
+	const { data, error } = await supabase
+	  .from("questComplete")
+	  .select("userID, quest:quests	(estTime)");
+
+	if (error) {
+		console.error("Error loading leaderboard:", error); 
+		return res.status(500).json({
+			error: "Could not load leaderboard.", 
+		}); 
+	  }
+
+	const {data: users, error: usersError } = await supabase
+	  .from("users")
+	  .select("id, username");
+
+	  if (usersError) {
+		console.error("Error loading leaderboard users:", usersError); 
+		return res.status(500).json({
+			error: "Could not load leaderboard users.", 
+		}); 
+	  }
+
+	  const minutesByUser = {};
+
+	  for (const completion of data) {
+		const userID = completion.userID; 
+		const estTime = completion.quest?.estTime ?? 0;
+
+		if (minutesByUser[userID]) {
+			minutesByUser[userID] += estTime; 
+		} else {
+			minutesByUser[userID] = estTime; 
+		}
+	}
+
+	//sort the users from highest to lowest in terms of time
+	const leaderboard = Object.entries(minutesByUser)
+	  .map(([userID, totalHours]) => {
+		const user = users.find((user) => user.id === userID);
+
+		return {
+			userID, 
+			username: user?.username ?? "Unknown User", 
+			hoursQuested: Math.round((totalHours / 60)* 10) /10, // convert minutes to hours
+		}; 
+	  })
+	.sort((a, b) => b.hoursQuested - a.hoursQuested);
+	
+	return res.json(leaderboard); 
+	});
+
 export default router; 
