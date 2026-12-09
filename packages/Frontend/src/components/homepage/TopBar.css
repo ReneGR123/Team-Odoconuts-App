@@ -15,7 +15,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  height: 64px;
+  height: 48px;
 
   background: transparent;
   overflow: visible;
@@ -23,8 +23,8 @@
 
 .icon-container {
   display: flex;
-  width: 64px;
-  height: 64px;
+  width: 54px;
+  height: 54px;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
@@ -33,18 +33,18 @@
   border-radius: 50%;
 
   position: absolute; 
-  left: -83px;
+  left: -77px;
 }
 
 .Slap-icon-white {
-  width: 42px;
-  height: 42px;
+  width: 36px;
+  height: 36px;
   object-fit: contain;
 }
 
 .search-bar {
   width: 360px;
-  height: 64px;
+  height: 48px;
   padding: 0 28px;
 
   border: none;
@@ -141,7 +141,7 @@
   justify-content: center;
   gap: 9px;
 
-  height: 64px;
+  height: 48px;
   padding: 0 20px;
   box-sizing: border-box;
 
@@ -162,8 +162,8 @@
 }
 
 .profile-button {
-  width: 64px;
-  height: 64px;
+  width: 54px;
+  height: 54px;
   margin-left: auto;
 
   border: none;
@@ -182,7 +182,7 @@
 }
 
 .profile-button svg {
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   stroke-width: 2;
 }
