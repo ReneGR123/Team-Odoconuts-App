@@ -9,10 +9,13 @@ import {
 } from "lucide-react";
 
 import { FriendsTab } from "../friends/FriendsTab";
+import { Leaderboard } from "../leaderboard/Leaderboard";
 import "./SideBar.css";
 
 function SideBar({ onCreateQuest, onFavorites, onFriends, onExplore }) {
   const [isOverlayOpen, setIsOverlayOpen] = useState(false);
+  // Hall of Fame overlay
+  const [isLeaderboardOpen, setIsLeaderboardOpen] = useState(false);
 
   return (
     <div className="side-bar">
@@ -58,9 +61,18 @@ function SideBar({ onCreateQuest, onFavorites, onFriends, onExplore }) {
         <Heart />
       </button>
 
-      <button className="sidebar-button" aria-label="Stats">
+      <button
+        className="sidebar-button"
+        aria-label="Leaderboard"
+        onClick={() => setIsLeaderboardOpen(true)}
+      >
         <BarChart3 />
       </button>
+
+      {/* same Hall of Fame overlay as the profile menu */}
+      {isLeaderboardOpen && (
+        <Leaderboard onClose={() => setIsLeaderboardOpen(false)} />
+      )}
 
       <button className="sidebar-button" aria-label="Randomness">
         <Sparkles />

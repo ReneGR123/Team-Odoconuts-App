@@ -12,7 +12,7 @@ const router = Router();
 router.get("/", async (req, res) => {
 const { data, error } = await supabase
         .from("quests")
-        .select(`*, location:locations(*),  territory:territory(id, name), photos:questPhotos(id, storagePath), primaryTag:tags!quests_primaryTagID_fkey(id, slug, label), questTags(tag:tags(id, slug, label))`);
+        .select(`*, location:locations(*), territory:territory(id, name), creator:users!quests_creatorID_fkey(id, username), photos:questPhotos(id, storagePath), primaryTag:tags!quests_primaryTagID_fkey(id, slug, label), questTags(tag:tags(id, slug, label))`);
 
     if (error) {
         console.error("Error getting quests:", error);

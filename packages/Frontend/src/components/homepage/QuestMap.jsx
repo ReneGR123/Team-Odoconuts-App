@@ -12,6 +12,7 @@ import { getQuests } from "../../services/questService";
 import { getTerritories } from "../../services/territoryService";
 import RegionOverlay from "./RegionOverlay";
 import {TERRITORY_COLORS, DEFAULT_TERRITORY_COLOR} from "./territoryColors";
+import { useNavigate } from "react-router-dom";
 
 //favorite imports
 import { favoriteQuest, unfavoriteQuest, getFavoriteQuests } from "../../services/favoriteService";
@@ -35,6 +36,7 @@ function QuestMap({isPickingLocation, pickedLocation, onPickLocation, activeTagS
         const [territories,setTerritories] = useState([]);
         // id of the territory we're filtering to, null = show every quest
         const [regionFilter, setRegionFilter] = useState(null);
+	const navigate = useNavigate();
 
         const features = territories.map((territory) => ({
                 type: "Feature",
@@ -375,6 +377,18 @@ function QuestMap({isPickingLocation, pickedLocation, onPickLocation, activeTagS
 			   
 			   <h2 className="quest-popup-title">
 				{selectedQuest.title}
+
+			   <p className="quest-popup-creator">
+			      by: {" "}
+				<button 
+				  type="button"
+				  className="quest-popup-creator-link"
+				  onClick={() => navigate(`/profile/${selectedQuest.creator.id}`)}
+			       >
+				  {selectedQuest.creator?.username ?? "Unknown User"}
+			       </button>
+			   </p>
+
 			   </h2>
 			  <div className="quest-popup-slaps">
                                  {[1, 2, 3, 4, 5].map((value) => (

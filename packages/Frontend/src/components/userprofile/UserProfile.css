@@ -561,48 +561,6 @@
   stroke-width: 2.5;
 }
 
-.description-overlay {
-  position: absolute;
-  inset: 0;
-
-  background: rgba(0, 0, 0, 0.75);
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  padding: 20px;
-  box-sizing: border-box;
-
-  z-index: 10;
-}
-
-.description-popup {
-  width: 100%;
-  max-height: 240px;
-  overflow-y: auto;
-
-  background: white;
-  color: black;
-
-  border-radius: 12px;
-  padding: 18px;
-  box-sizing: border-box;
-}
-
-.description-popup h3 {
-  margin: 0 0 10px;
-}
-
-.description-popup p {
-  margin: 0 0 15px;
-  line-height: 1.4;
-}
-
-.description-popup button {
-  cursor: pointer;
-}
-
 .quest-card-slaps {
     display: flex;
     align-items: center;
@@ -614,4 +572,25 @@
     width: 24px;
     height: 24px;
     object-fit: contain;
+}
+
+.quest-card-creator {
+  margin: 4px 0 12px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #666;
+}
+
+.quest-card-creator-link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.quest-card-creator-link:hover {
+  text-decoration: none;
 }

@@ -4,11 +4,12 @@ import { getQuestPhotoUrl } from "../../services/photoService";
 import { favoriteQuest, unfavoriteQuest, } from "../../services/favoriteService"; 
 import defaultSlap from "../../assets/Hand-Default.svg"; 
 import RatedSlap from "../../assets/Hand-Rated.svg";
+import { useNavigate } from "react-router-dom";
 
 
-function QuestCard({ quest, initiallyFavorited = false, onFavoriteChange, editable = false, onEdit, onDelete}) {
+function QuestCard({ quest, initiallyFavorited = false, onFavoriteChange, editable = false, onEdit, onDelete, showCreator = false, }) {
   const [isFavorited, setIsFavorited] = useState(initiallyFavorited);
-  const [showDescription, setShowDescription] = useState(false); 
+  const navigate = useNavigate();
   const photoUrl = quest.photos?.length > 0 ? getQuestPhotoUrl(quest.photos[0].storagePath) : null;
 
   const totalMinutes = quest.estTime ?? 0; 
@@ -79,6 +80,19 @@ function QuestCard({ quest, initiallyFavorited = false, onFavoriteChange, editab
 
     <div className="quest-card-details"> 
       <h2>{quest.title}</h2>
+
+      {showCreator && quest.creator && (
+	      <p className="quest-card-creator">
+	        by:{" "}
+	        <button
+	      	  type="button"
+	          className="quest-card-creator-link"
+	      	  onClick={() => navigate(`/profile/${quest.creator.id}`)}
+	        >
+	      	  {quest.creator.username}
+	       </button>
+	     </p>
+      )}
 	   <div className="quest-card-slaps">
           {[1, 2, 3, 4, 5].map((value) => (
                   <img
@@ -92,35 +106,12 @@ function QuestCard({ quest, initiallyFavorited = false, onFavoriteChange, editab
                   />
           ))}
          </div>
-      <p className="quest-card-description" 
-	  onClick={() => setShowDescription(true)}
-	  >{quest.description}</p>
+      <p className="quest-card-description">
+	  {quest.description}
+      </p>
 
 	 <p>⏱ {formattedTime || "0 minutes"}</p>
 	 <p>📍 {quest.location?.name}</p>
-
-      {showDescription && (
-	  <div
-	      className="description-overlay"
-	      onClick={() => setShowDescription(false)}
-	  >
-	      <div
-	         className="description-popup"
-	         onClick={(event) => event.stopPropagation()}
-	      >
-	        <h3>{quest.title}</h3>
-
-	        <p>{quest.description}</p>
-
-	        <button
-	           type="button"
-	           onClick={() => setShowDescription(false)}
-	        >
-	          Close
-	        </button>
-	     </div>
-	   </div>
-      )}
 
     </div>
     </article>
