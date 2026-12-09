@@ -29,6 +29,25 @@
   margin: 12px 0 0;
 }
 
+.region-rating {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: 4px;
+}
+
+.region-rating img {
+  width: 20px;
+  height: 20px;
+}
+
+.region-rating span {
+  margin-left: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #666;
+}
+
 .region-count {
   margin: 4px 0 8px;
   color: grey;
