@@ -2,7 +2,7 @@ import { User } from "lucide-react";
 import { useNavigate } from "react-router-dom"; 
 import "./TopBar.css";
 import { supabase } from "../../utils/supabase"; 
-import icon from "../../assets/SLAP_icon_white.png";
+import icon from "../../assets/Hand-Rated.svg";
 import { useEffect, useRef, useState } from "react"; 
 import { tagCatalog } from "../tags/tagCatalog";
 

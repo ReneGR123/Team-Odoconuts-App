@@ -10,7 +10,7 @@ import {logOut} from "../../services/authService.js";
 import { getFavoriteQuests } from "../../services/favoriteService";
 import { uploadProfilePicture, saveProfilePicture, getProfilePictureUrl, getMyProfile } from "../../services/photoService"; 
 import { getCompletedQuests } from "../../services/questCompleteService";
-import slapLogo from "../../assets/SLAP_Logo.png";
+import slapLogo from "../../assets/SLAP_Logo.svg";
 import { getPlannedQuests } from "../../services/plannedService";
 import { getQuesterProfile } from "../../services/friendService";
 import { useAuth } from "../../services/authContext";
@@ -97,7 +97,7 @@ function ProfilePage() {
   }
 
   loadProfile();
-}, [isOwnProfile]); 
+}, [isOwnProfile, location.key]); 
 
 	useEffect(() => {
            async function loadFavorites() {
@@ -141,7 +141,7 @@ function ProfilePage() {
 	   }
 
 	   loadCompletedQuests(); 
-	}, [isOwnProfile]); 
+	}, [isOwnProfile, location.key]); 
 
 	// someone else's page: load their name, picture, and quests
 	useEffect(() => {
@@ -301,7 +301,11 @@ function ProfilePage() {
 
        setQuests((currentQuests) =>
           currentQuests.filter((currentQuest) => currentQuest.id !== quest.id));
-    } catch (error) {
+
+       setCompletedQuests((currentCompleted) => 
+	       currentCompleted.filter(
+		       (completed) => completed.quest?.id !== quest.id)); 
+       }  catch (error) {
        console.error("Could not delete quest:", error.message);
    }
 }

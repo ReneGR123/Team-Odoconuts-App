@@ -26,7 +26,7 @@ import RatedSlap from "../../assets/Hand-Rated.svg";
 // configure the map worker for vite
 setWorkerUrl(workerUrl);
 
-function QuestMap({isPickingLocation, pickedLocation, onPickLocation, activeTagSlug, searchQuery, onSearchResults, searchedQuest, searchedRegion, }) {
+function QuestMap({isPickingLocation, pickedLocation, onPickLocation, activeTagSlug, searchQuery, onSearchResults, searchedQuest, searchedRegion, refreshKey, }) {
 
         // lets us move the map from code (flyTo)
         const mapRef = useRef(null);
@@ -163,7 +163,7 @@ function QuestMap({isPickingLocation, pickedLocation, onPickLocation, activeTagS
                 loadQuests();
 		loadFavorites();
 		loadPlannedQuests(); 
-        }, []);
+        }, [refreshKey]);
 
         useEffect(() => {
                 async function loadTerritories() {

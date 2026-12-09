@@ -140,10 +140,10 @@
 .map-quest-content-popup .plan-quest-button {
   padding: 10px 16px;
 
-  border: 2px solid #7a608a;
+  border: 2px solid #9971e9;
   border-radius: 10px;
 
-  background: #7a608a;
+  background: #9971e9;
   color: white;
 
   font-family: "Poppins", sans-serif;
@@ -155,18 +155,18 @@
 }
 
 .map-quest-content-popup .plan-quest-button:hover {
-  background: #684f78;
-  border-color: #684f78;
+  background: #7d5bc2;
+  border-color: #7d5bc2;
 }
 
 .map-quest-content-popup .complete-quest-button {
   padding: 10px 16px;
 
-  border: 2px solid #7a608a;
+  border: 2px solid #9971e9;
   border-radius: 10px;
 
   background: white;
-  color: #7a608a;
+  color: #9971e9;
 
   font-family: "Poppins", sans-serif;
   font-size: 14px;
