@@ -4,6 +4,11 @@ import { supabase } from "../supabase.js";
 
 const router = Router(); 
 
+// ties go in alphabetical order by username (ignoring upper/lower case)
+function byUsername(a, b) {
+	return a.username.localeCompare(b.username, undefined, { sensitivity: "base" });
+}
+
 //get all the quests authenticated user had completed
 router.get("/quests-completed", requireAuth, async (req, res) => {
 	const { data, error } = await supabase
@@ -21,7 +26,7 @@ router.get("/quests-completed", requireAuth, async (req, res) => {
 	// get username
 	const { data: users, error: usersError } = await supabase
 	   .from("users")
-	   .select("id, username"); 
+	   .select("id, username, profile_pic"); 
 
 	if (usersError) {
 		console.error("Error loading leaderboard users:", usersError); 
@@ -51,10 +56,11 @@ router.get("/quests-completed", requireAuth, async (req, res) => {
 		  return {
 			  userID, 
 			  username: user?.username ?? "Unknown User", 
+			  profile_pic: user?.profile_pic ?? null, 
 			  questsCompleted,
 		  }; 
 	  })
-	.sort((a, b) => b.questsCompleted - a.questsCompleted);
+	.sort((a, b) => b.questsCompleted - a.questsCompleted || byUsername(a, b));
 
 	return res.json(leaderboard);
 }); 
@@ -73,7 +79,7 @@ router.get("/quests-created", requireAuth, async (req, res) => {
 
 	const { data: users, error: usersError } = await supabase
 	.from("users")
-	.select("id, username");
+	.select("id, username, profile_pic");
 
 	if (usersError) {
 		console.error("Error loading leaderboard users:", usersError);
@@ -101,11 +107,12 @@ router.get("/quests-created", requireAuth, async (req, res) => {
 		return {
 			userID, 
 			username: user?.username ?? "Unknown User",
+			profile_pic: user?.profile_pic ?? null,
 			questsCreated,
 		};
 	})
 
-	.sort((a, b) => b.questsCreated - a.questsCreated);
+	.sort((a, b) => b.questsCreated - a.questsCreated || byUsername(a, b));
 
 	return res.json(leaderboard);
 });
@@ -125,7 +132,7 @@ router.get("/hours-completed", requireAuth, async (req, res) => {
 
 	const {data: users, error: usersError } = await supabase
 	  .from("users")
-	  .select("id, username");
+	  .select("id, username, profile_pic");
 
 	  if (usersError) {
 		console.error("Error loading leaderboard users:", usersError); 
@@ -149,18 +156,19 @@ router.get("/hours-completed", requireAuth, async (req, res) => {
 
 	//sort the users from highest to lowest in terms of time
 	const leaderboard = Object.entries(minutesByUser)
-	  .map(([userID, totalHours]) => {
+	  .map(([userID, totalMinutes]) => {
 		const user = users.find((user) => user.id === userID);
 
 		return {
 			userID, 
 			username: user?.username ?? "Unknown User", 
-			hoursQuested: Math.round((totalHours / 60)* 10) /10, // convert minutes to hours
+			profile_pic: user?.profile_pic ?? null, 
+			hoursQuested: Math.round((totalMinutes / 60)* 10) /10, // convert minutes to hours
 		}; 
 	  })
-	.sort((a, b) => b.hoursQuested - a.hoursQuested);
+	.sort((a, b) => b.hoursQuested - a.hoursQuested || byUsername(a, b));
 	
 	return res.json(leaderboard); 
 	});
 
-export default router; 
+export default router;
