@@ -3,12 +3,12 @@ import "./QuestMap.css"
 import { setWorkerUrl } from "maplibre-gl";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { Heart, ImageOff } from "lucide-react";
+import { Heart, ImageOff, Flag } from "lucide-react";
 import { completeQuest } from "../../services/questCompleteService";
 
 // added questimports
 import { useEffect, useRef, useState } from "react";
-import { getQuests } from "../../services/questService";
+import { getQuests, reportQuest} from "../../services/questService";
 import { getTerritories } from "../../services/territoryService";
 import RegionOverlay from "./RegionOverlay";
 import {TERRITORY_COLORS, DEFAULT_TERRITORY_COLOR} from "./territoryColors";
@@ -105,6 +105,34 @@ function QuestMap({isPickingLocation, pickedLocation, onPickLocation, activeTagS
 	  } catch (error) {
 	     console.error("Could not complete quest:", error.message); 
 	  }
+	}
+
+	const [reportedQuestIDs, setReportedQuestIDs] = useState([]);
+
+	async function handleReportQuest() {
+		if (!selectedQuest) return;
+
+		const questID = selectedQuest.id;
+
+	   try {
+	      const result = await reportQuest(questID);
+	      setReportedQuestIDs([...reportedQuestIDs, questID]);
+
+	      if (result.deleted) {
+	         // 3rd report: the backend deleted it, so take it off the map
+	         setQuests(quests.filter((quest) => quest.id !== questID));
+	         setSelectedQuest(null);
+	         console.log("Quest reported and removed");
+	      } else {
+	         console.log(`Quest reported (${result.reportCount} so far)`);
+	      }
+	   } catch (error) {
+	      // already reported (409) still counts as reported for the button
+	      if (error.message.includes("already reported")) {
+	         setReportedQuestIDs([...reportedQuestIDs, questID]);
+	      }
+	      console.error("Could not report quest:", error.message);
+	   }
 	}
 
 	async function handlePlanQuest() {
@@ -473,6 +501,16 @@ function QuestMap({isPickingLocation, pickedLocation, onPickLocation, activeTagS
 			       Complete Quest 
 			    </button> 
 			</div>
+
+			<button
+			   type="button"
+			   className="report-quest-button"
+			   onClick={handleReportQuest}
+			   disabled={reportedQuestIDs.includes(selectedQuest.id)}
+			>
+			   <Flag size={14} />
+			   {reportedQuestIDs.includes(selectedQuest.id) ? "Reported" : "Report"}
+			</button>
 
 			{selectedQuest.territory ? (
 			    <p className="quest-popup-region">

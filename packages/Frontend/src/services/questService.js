@@ -31,3 +31,9 @@ export async function deleteQuest(questID) {
      method: "DELETE", 
   }); 
 }
+
+export async function reportQuest(questID) {
+  return apiRequest(`/quests/${questID}/report`, {
+    method: "POST",
+  });
+}
