@@ -268,3 +268,39 @@
     height: 28px;
     object-fit: contain;
 }
+
+.quest-marker {
+  position: relative;
+  display: grid;
+  place-items: center;
+
+  width: 36px;
+  height: 36px;
+  padding: 0;
+
+  border: none;
+  border-radius: 11px;
+
+  background: white;
+  color: var(--marker-color);
+
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgb(0 0 0 / 25%);
+  transition: transform 0.15s ease;
+}
+
+.quest-marker::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -9px;
+
+  width: 0;
+  height: 0;
+
+  border-top: 10px solid white;
+  border-right: 9px solid transparent;
+  border-left: 9px solid transparent;
+
+  transform: translateX(-50%);
+}

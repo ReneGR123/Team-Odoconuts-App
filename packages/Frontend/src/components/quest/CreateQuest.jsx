@@ -222,6 +222,12 @@ function CreateQuest({
         }
     }
 
+    const orderedTags = [...tags].sort(
+        (a, b) =>
+            tagCatalog.findIndex((item) => item.slug === a.slug) -
+            tagCatalog.findIndex((item) => item.slug === b.slug)
+    );
+
 
     return (
         <div className="quest-container">
@@ -389,7 +395,7 @@ function CreateQuest({
                                 <legend>Tags</legend>
 
                                 <div className="tag-options">
-                                    {tags.map((tag) => {
+                                    {orderedTags.map((tag) => {
                                     const visualTag = tagCatalog.find(
                                         (item) => item.slug === tag.slug
                                     );
