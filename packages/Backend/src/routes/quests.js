@@ -22,6 +22,31 @@ const { data, error } = await supabase
   return res.json(data);
 });
 
+// get most recently created quests
+router.get("/recent", async (req, res) => {
+  const { data, error } = await supabase
+    .from("quests")
+    .select(`
+      *,
+      location:locations(*),
+      territory:territory(id, name),
+      photos:questPhotos(id, storagePath),
+      primaryTag:tags!quests_primaryTagID_fkey(id, slug, label),
+      questTags(tag:tags(id, slug, label))
+    `)
+    .order("created_at", { ascending: false })
+    .limit(20);
+
+  if (error) {
+    console.error("Error loading recent quests:", error);
+    return res.status(500).json({
+      error: "Could not load recent quests.",
+    });
+  }
+
+  return res.json(data);
+});
+
 //create a new quest
 router.post("/", requireAuth , async (req, res) => { 
 

@@ -11,7 +11,7 @@ import {
 import { FriendsTab } from "../friends/FriendsTab";
 import "./SideBar.css";
 
-function SideBar({ onCreateQuest, onFavorites, onFriends }) {
+function SideBar({ onCreateQuest, onFavorites, onFriends, onExplore }) {
   const [isOverlayOpen, setIsOverlayOpen] = useState(false);
 
   return (
@@ -26,7 +26,11 @@ function SideBar({ onCreateQuest, onFavorites, onFriends }) {
 
       <div className="sidebar-divider"></div>
 
-      <button className="sidebar-button" aria-label="Discover">
+      <button
+        className="sidebar-button"
+        aria-label="Explore"
+        onClick={onExplore}
+      >
         <Compass />
       </button>
 
