@@ -384,9 +384,9 @@ function QuestMap({isPickingLocation, pickedLocation, onPickLocation, activeTagS
 						<button
 							type="button"
 							className="quest-marker"
-							style={{ color: visualTag?.color }}
+							style={{ "--marker-color": visualTag?.color ?? "#555" }}
 						>
-							{QuestIcon ? <QuestIcon size={22} /> : "⚔"}
+							{QuestIcon ? <QuestIcon size={22} /> : "!"}
 						</button>
 						</Marker>
 					);
