@@ -200,6 +200,30 @@ router.get("/mine", requireAuth, async (req, res) => {
   res.json(data);
 });
 
+// get one quest with everything the quest popup shows
+// GET /api/quests/:questID
+// (has to come after /recent and /mine, or Express would treat "mine" as an id)
+router.get("/:questID", async (req, res) => {
+  const { questID } = req.params;
+
+  const { data, error } = await supabase
+    .from("quests")
+    .select(`*, location:locations(*), territory:territory(id, name), creator:users!quests_creatorID_fkey(id, username), photos:questPhotos(id, storagePath), primaryTag:tags!quests_primaryTagID_fkey(id, slug, label), questTags(tag:tags(id, slug, label))`)
+    .eq("id", questID)
+    .maybeSingle();
+
+  if (error) {
+    console.error("Error getting quest:", error);
+    return res.status(500).json({ error: "Could not load this quest." });
+  }
+
+  if (!data) {
+    return res.status(404).json({ error: "Quest not found." });
+  }
+
+  return res.json(data);
+});
+
 //edit a quest that belongs to an authenticated user 
 router.patch("/:questID", requireAuth, async (req, res) => {
   const { questID } = req.params; 

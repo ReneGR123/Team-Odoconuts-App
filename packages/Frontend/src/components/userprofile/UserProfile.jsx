@@ -18,6 +18,7 @@ import { FellowQuesters } from "../friends/FellowQuesters";
 import CreateQuest from "../quest/CreateQuest";
 import { saveQuestDraft, getQuestDraft, clearQuestDraft } from "../../services/questDraft";
 import { Leaderboard } from "../leaderboard/Leaderboard";
+import { QuestDetails } from "../quest/QuestDetails";
 import { CloseButton } from "../common/CloseButton";
 
 function UserProfile() {
@@ -47,6 +48,8 @@ function ProfilePage() {
 	const [questsVersion, setQuestsVersion] = useState(0);
 	// Hall of Fame overlay
 	const [isLeaderboardOpen, setIsLeaderboardOpen] = useState(false);
+	// id of the quest open in the quest overlay (null = closed)
+	const [viewingQuestID, setViewingQuestID] = useState(null);
 	const [menuOpen, setMenuOpen] = useState(false);
 	// what the side menu is showing: "main" (the buttons) or "questers"
 	const [menuView, setMenuView] = useState("main");
@@ -115,7 +118,7 @@ function ProfilePage() {
 	   }
 
 	   loadFavorites();
-	}, []);
+	}, [questsVersion]);
 
 	useEffect(() => {
 	   async function loadPlannedQuests() {
@@ -130,7 +133,7 @@ function ProfilePage() {
 	   }
 
 	   loadPlannedQuests(); 
-	}, [activeTab, isOwnProfile]); 
+	}, [activeTab, isOwnProfile, questsVersion]); 
 
 	useEffect(() => {
 	   if (!isOwnProfile) return;
@@ -145,7 +148,7 @@ function ProfilePage() {
 	   }
 
 	   loadCompletedQuests(); 
-	}, [isOwnProfile, location.key]); 
+	}, [isOwnProfile, location.key, questsVersion]); 
 
 	// someone else's page: load their name, picture, and quests
 	useEffect(() => {
@@ -300,6 +303,12 @@ function ProfilePage() {
      }
   }
 
+  // clicking a quest card: show the whole quest in an overlay
+  function openQuestDetails(quest) {
+	if (!quest?.id) return;
+	setViewingQuestID(quest.id);
+  }
+
   async function handleDeleteQuest(quest) {
     const confirmed = window.confirm(`Are you sure you want to delete "${quest.title}"?`);
 
@@ -425,51 +434,77 @@ function ProfilePage() {
         <div className="profile-info">
           <h1>{profile?.username || "Username"}</h1>
 
+          {/* number on top, label underneath */}
           <div className="profile-stats">
             <div>
-              <p>Quests Pioneered:</p>
               <strong>{completedQuests.length}</strong>
+              <p>Quests Pioneered</p>
             </div>
 
             <div>
-              <p>Quests Created:</p>
               <strong>{quests.length}</strong>
+              <p>Quests Created</p>
             </div>
 
             <div>
-              <p>Hours Questing:</p>
               <strong>
 	        {( 
 		   completedQuests.reduce(
 		      (total, completed) => total + (completed.quest?.estTime || 0), 0 ) / 60 ).toFixed(1)}
 	      </strong>
+              <p>Hours Questing</p>
             </div>
           </div>
         </div>
       </section>
         
-	<div className="profile-tabs">
-	  <button className="profile-tab" onClick={() => setActiveTab("history")}> 
+	{/* icon tabs like Instagram: the open one is purple with a line under it */}
+	<div className="profile-tabs" role="tablist">
+	  <button
+	    className={`profile-tab ${activeTab === "history" ? "active" : ""}`}
+	    role="tab"
+	    aria-selected={activeTab === "history"}
+	    aria-label="Quest History"
+	    title="Quest History"
+	    onClick={() => setActiveTab("history")}
+	  >
 	    <BookOpen />
-	    Quest History
-	  </button> 
+	  </button>
 
 	  {isOwnProfile && (
-	  <button className="profile-tab" onClick={() => {console.log("FAVORITES PROF CLICKED"); setActiveTab("favorites");}}>
+	  <button
+	    className={`profile-tab ${activeTab === "favorites" ? "active" : ""}`}
+	    role="tab"
+	    aria-selected={activeTab === "favorites"}
+	    aria-label="Favorites"
+	    title="Favorites"
+	    onClick={() => setActiveTab("favorites")}
+	  >
 	    <Heart />
-	    Favorites
-	  </button> 
+	  </button>
 	  )}
 
-	  <button className="profile-tab" onClick={() => setActiveTab("created")}>
+	  <button
+	    className={`profile-tab ${activeTab === "created" ? "active" : ""}`}
+	    role="tab"
+	    aria-selected={activeTab === "created"}
+	    aria-label="Quests Created"
+	    title="Quests Created"
+	    onClick={() => setActiveTab("created")}
+	  >
 	    <Pencil />
-	    Quest Created
-	  </button> 
+	  </button>
 
 	  {isOwnProfile && (
-	  <button className="profile-tab" onClick={() => setActiveTab("planned")}>
+	  <button
+	    className={`profile-tab ${activeTab === "planned" ? "active" : ""}`}
+	    role="tab"
+	    aria-selected={activeTab === "planned"}
+	    aria-label="Planned"
+	    title="Planned"
+	    onClick={() => setActiveTab("planned")}
+	  >
 	    <Footprints />
-	    Planned
 	  </button>
 	  )}
 	</div>
@@ -477,10 +512,10 @@ function ProfilePage() {
      {/* quest grid */}
      <div className="quest-grid">
 		{activeTab === "created" && quests.map((quest) => (
-    	<QuestCard key={quest.id} quest={quest} editable={isOwnProfile} onEdit={setEditingQuest} onDelete={handleDeleteQuest} initiallyFavorited={favoriteQuests.some((favorite) => favorite.questID === quest.id)}/> ))}
+    	<QuestCard onOpen={openQuestDetails} key={quest.id} quest={quest} editable={isOwnProfile} onEdit={setEditingQuest} onDelete={handleDeleteQuest} initiallyFavorited={favoriteQuests.some((favorite) => favorite.questID === quest.id)}/> ))}
 
 	{activeTab === "favorites" && favoriteQuests.map((favorite) => (
-	   <QuestCard key={favorite.questID} 
+	   <QuestCard onOpen={openQuestDetails} key={favorite.questID} 
 		      quest={favorite.quest}
 		      initiallyFavorited={true}
 		      showCreator={true}
@@ -497,7 +532,7 @@ function ProfilePage() {
 	))}
 
        {activeTab === "history" && completedQuests.map((completed) => (
-	   <QuestCard key={completed.id} 
+	   <QuestCard onOpen={openQuestDetails} key={completed.id} 
 	       quest={completed.quest}
 	       initiallyFavorited={favoriteQuests.some(
 		       (favorite) => favorite.questID === completed.quest.id
@@ -506,10 +541,20 @@ function ProfilePage() {
        ))}
 	
        {activeTab === "planned" && plannedQuests.map((planned) => (
-	   <QuestCard key={planned.questID} quest={planned.quest}
+	   <QuestCard onOpen={openQuestDetails} key={planned.questID} quest={planned.quest}
 	     />
        ))}
      </div>
+       {/* the whole quest, opened from a quest card */}
+       {viewingQuestID && (
+	<QuestDetails
+	  questID={viewingQuestID}
+	  onClose={() => setViewingQuestID(null)}
+	  // favoriting, planning or completing it: reload the lists and stats
+	  onChange={() => setQuestsVersion((version) => version + 1)}
+	/>
+       )}
+
        {/* Hall of Fame */}
        {isLeaderboardOpen && (
 	<Leaderboard onClose={() => setIsLeaderboardOpen(false)} />

@@ -48,7 +48,7 @@ test("a user cannot submit a quest without choosing a slap rating", async () => 
   );
 
   expect(
-    screen.getByRole("heading", { name: /creating quest in region/i })
+    screen.getByRole("heading", { name: /creating quest/i })
   ).toBeInTheDocument();
 
   expect(

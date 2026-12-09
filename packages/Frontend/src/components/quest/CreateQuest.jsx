@@ -1,3 +1,4 @@
+
 import { useEffect, useRef, useState } from "react";
 import { createQuest } from "../../services/questService";
 import "./CreateQuest.css"
@@ -7,6 +8,9 @@ import { tagCatalog } from "../tags/tagCatalog";
 import defaultSlap from "../../assets/Hand-Default.svg";
 import RatedSlap from "../../assets/Hand-Rated.svg";
 import { CloseButton } from "../common/CloseButton";
+import { MapPin } from "lucide-react";
+import { getTerritories } from "../../services/territoryService";
+import { findRegion } from "../../utils/findRegion";
 
 const WHEEL_ITEM_HEIGHT = 44; // keep in sync with --wheel-item in the CSS
 
@@ -92,6 +96,17 @@ function CreateQuest({
 	const [photos, setPhotos] = useState(initialDraft?.photos ?? []);
     const [tags, setTags] = useState([]);
     const [selectedTagIds, setSelectedTagIds] = useState(initialDraft?.selectedTagIds ?? []);
+    // all the regions, so we can say which one the chosen spot is in (null until loaded)
+    const [territories, setTerritories] = useState(null);
+
+    useEffect(() => {
+        getTerritories()
+            .then((data) => setTerritories(data))
+            .catch(() => setTerritories([]));
+    }, []);
+
+    // the region the chosen spot is inside, or null if it's not in one
+    const region = findRegion(pickedLocation, territories);
 
     useEffect(() => {
     async function loadTags() {
@@ -232,7 +247,7 @@ function CreateQuest({
     return (
         <div className="quest-container">
                 <div className="quest-header">
-                    <h2>Creating Quest in Region...</h2>
+                    <h2>Creating Quest</h2>
                     <CloseButton label="Close" onClick={onClose} />
                 </div>
 
@@ -278,34 +293,6 @@ function CreateQuest({
                         </div>
 
                         <div className="quest-fields">
-                            {/* hands over everything filled in so far, so the
-                                profile page can bring it back after the map */}
-                            <button
-                                type="button"
-                                onClick={() =>
-                                    onChooseLocation({
-                                        title,
-                                        description,
-                                        locationName,
-                                        photos,
-                                        selectedTagIds,
-                                        slaps,
-                                        duration,
-                                    })
-                                }
-                            >
-                                {pickedLocation
-                                    ? "Change location on map"
-                                    : "Choose location on map"}
-                            </button>
-
-                            {pickedLocation && (
-                            <p>
-                                Selected: {pickedLocation.latitude.toFixed(5)},{" "}
-                                {pickedLocation.longitude.toFixed(5)}
-                            </p>
-                            )}
-
                             <input
                                 id="title"
                                 name="title"
@@ -316,6 +303,41 @@ function CreateQuest({
                                 }
                                 placeholder="Name your quest..."
                             />
+
+                            {/* where the quest is: which region it's in, and a button to pick or change the spot */}
+                            <div className="quest-location">
+                                {pickedLocation && (
+                                    <p className="quest-location-region">
+                                        Creating quest in{" "}
+                                        <strong>
+                                            {territories === null
+                                                ? "..."
+                                                : region?.name ?? "SLO"}
+                                        </strong>
+                                    </p>
+                                )}
+
+                                {/* hands over everything filled in so far, so the
+                                    profile page can bring it back after the map */}
+                                <button
+                                    type="button"
+                                    className="quest-location-button"
+                                    onClick={() =>
+                                        onChooseLocation({
+                                            title,
+                                            description,
+                                            locationName,
+                                            photos,
+                                            selectedTagIds,
+                                            slaps,
+                                            duration,
+                                        })
+                                    }
+                                >
+                                    <MapPin size={18} />
+                                    {pickedLocation ? "Change location" : "Choose location"}
+                                </button>
+                            </div>
 
                             <fieldset className="slaps">
                                 <legend>How many slaps?</legend>
@@ -448,7 +470,9 @@ function CreateQuest({
                             </div>
 
                             <div className="create-quest">
-                                <button type="submit">Create Quest</button>
+                                <button type="submit" className="create-quest-button">
+                                    Create Quest
+                                </button>
                             </div>
                         </div>
                     </div>
