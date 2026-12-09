@@ -7,6 +7,7 @@ import SideBar from "./SideBar";
 
 import CreateQuest from "../quest/CreateQuest.jsx";
 import FavoritesPanel from "../favorites/FavoritesPanel";
+import ExplorePanel from "../explore/ExplorePanel";
 
 function HomePage() {
   const location = useLocation();
@@ -21,6 +22,7 @@ function HomePage() {
   const [isCreateQuestOpen, setIsCreateQuestOpen] = useState(false);
   const [isPickingLocation, setIsPickingLocation] = useState(returnTo !== null);
   const [pickedLocation, setPickedLocation] = useState(locationBefore);
+  const [isExploreOpen, setIsExploreOpen] = useState(false);
   const [isFavoritesOpen, setIsFavoritesOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState({
@@ -90,18 +92,28 @@ function HomePage() {
         onFavorites={() => {
           setIsFavoritesOpen((prev) => !prev);
         }}
-	onFriends={() => {
-	  setIsFavoritesOpen(false); 
-	}}
+        onFriends={() => {
+          setIsFavoritesOpen(false); 
+        }}
+        onExplore={() => setIsExploreOpen((previous) => !previous)}
       />
 
       <FavoritesPanel
         isOpen={isFavoritesOpen}
         onClose={() => setIsFavoritesOpen(false)}
-	onSelectQuest={(quest) => {
-	   setSearchedQuest(quest); 
-	   setIsFavoritesOpen(false); 
-	}}
+        onSelectQuest={(quest) => {
+          setSearchedQuest(quest); 
+          setIsFavoritesOpen(false); 
+        }}
+      />
+
+      <ExplorePanel
+        isOpen={isExploreOpen}
+        onClose={() => setIsExploreOpen(false)}
+        onSelectQuest={(quest) => {
+          setSearchedQuest(quest);
+          setIsExploreOpen(false);
+        }}
       />
 
       {isCreateQuestOpen && (

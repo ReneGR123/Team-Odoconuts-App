@@ -200,6 +200,29 @@
 .map-quest-content-popup .complete-quest-button:hover {
   background: #f4eff7;
 }
+.map-quest-content-popup .report-quest-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 8px;
+  padding: 0;
+
+  border: none;
+  background: none;
+  color: #9ca3af;
+
+  font-family: "Poppins", sans-serif;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.map-quest-content-popup .report-quest-button:hover:not(:disabled) {
+  color: #d15a4a;
+}
+
+.map-quest-content-popup .report-quest-button:disabled {
+  cursor: default;
+}
 
 .map-quest-content-popup .quest-region-link {
   color: #4f8a5b;

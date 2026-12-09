@@ -3,6 +3,7 @@ import { requireAuth } from "../middleware/requireAuth.js";
 import { supabase } from "../supabase.js";
 import { booleanPointInPolygon } from "@turf/boolean-point-in-polygon";
 import { validateQuestData } from "../utils/questValidation.js";
+import { deleteQuestAndRelated } from "../utils/deleteQuest.js";
 
 const router = Router();
 
@@ -18,6 +19,32 @@ const { data, error } = await supabase
         console.error("Error getting quests:", error);
         return res.status(500).json({ error: "couldn't load quests" });
     }
+
+  return res.json(data);
+});
+
+// get most recently created quests
+router.get("/recent", async (req, res) => {
+  const { data, error } = await supabase
+    .from("quests")
+    .select(`
+      *,
+      location:locations(*),
+      territory:territory(id, name),
+      photos:questPhotos(id, storagePath),
+      primaryTag:tags!quests_primaryTagID_fkey(id, slug, label),
+      questTags(tag:tags(id, slug, label)),
+      creator:users!quests_creatorID_fkey(id, username)
+    `)
+    .order("created_at", { ascending: false })
+    .limit(20);
+
+  if (error) {
+    console.error("Error loading recent quests:", error);
+    return res.status(500).json({
+      error: "Could not load recent quests.",
+    });
+  }
 
   return res.json(data);
 });
@@ -316,81 +343,16 @@ router.delete("/:questID", requireAuth, async (req, res) => {
     });
   }
 
-  const { error: photoDeleteError } = await supabase
-     .from("questPhotos")
-     .delete()
-     .eq("questID", questID); 
-
-  if (photoDeleteError) {
-     console.error("Error deleting quest photos:", photoDeleteError); 
-     return res.status(500).json({
-	error: "Could not delete quest photos.", 
-     }); 
-  }
-
-  // completely deleting a quest from the user profile (includes all other tabs) 
-  const { error: completeDeleteError } = await supabase
-	.from("questComplete")
-	.delete()
-	.eq("questID", questID); 
-
-  if (completeDeleteError) {
-	  console.error("Error deleting quest completions:", completeDeleteError); 
-	  return res.status(500).json({
-		  error: "Could not delete quest completions.", 
-	  }); 
-  }
-
-  const { error: tagDeleteError } = await supabase
-	.from("questTags")
-	.delete()
-	.eq("questID", questID); 
-
-  if (tagDeleteError) {
-	  console.error("Error deleting quest tags:", tagDeleteError); 
-	  return res.status(500).json({
-		  error: "Could not delete quest tags.", 
-	  }); 
-  }
-
-  const { error: favoriteDeleteError } = await supabase
-	.from("questFavorites")
-	.delete()
-	.eq("questID", questID); 
-
-  if (favoriteDeleteError) {
-	  console.error("Error deleting quest favorites:", favoriteDeleteError); 
-	  return status(500).json({
-		  error: "Could not delete quest favorites.", 
-	  }); 
-  }
-
-  const { error: plannedDeleteError } = await supabase
-	.from("questPlanned")
-	.delete()
-	.eq("questID", questID); 
-
-  if (plannedDeleteError) {
-	  console.error("Error deleting planned quest enteries:", plannedDeleteError); 
-	  return res.status(500).json({
-		  error: "Could not delete planned quest enteries.", 
-	  }); 
-  }
-
-  // Delete the quest
-  const { error: deleteError } = await supabase
-    .from("quests")
-    .delete()
-    .eq("id", questID)
-    .eq("creatorID", req.user.id);
+  // remove the quest and everything that points at it (photos, completions, tags, favorites, planned)
+  const { error: deleteError, step } = await deleteQuestAndRelated(questID);
 
   if (deleteError) {
-    console.error("Error deleting quest:", deleteError); 
+    console.error(`Error deleting quest (${step}):`, deleteError);
 
     return res.status(500).json({
-	    error: "Could not delete quest.", 
-	    details: deleteError.message, 
-	    code: deleteError.code, 
+      error: `Could not delete quest (${step}).`,
+      details: deleteError.message,
+      code: deleteError.code,
     });
   }
 
@@ -398,6 +360,72 @@ router.delete("/:questID", requireAuth, async (req, res) => {
     message: "Quest deleted successfully.",
     questID,
   });
+});
+
+const REPORTS_TO_DELETE = 3;
+
+router.post("/:questID/report", requireAuth, async (req, res) => {
+  const { questID } = req.params;
+  const reporterID = req.user.id;
+
+  // make sure the quest exists
+  const { data: quest, error: findError } = await supabase
+    .from("quests")
+    .select("id, creatorID")
+    .eq("id", questID)
+    .maybeSingle();
+
+  if (findError) {
+    console.error("Error finding quest to report:", findError);
+    return res.status(500).json({ error: "Could not report quest." });
+  }
+
+  if (!quest) {
+    return res.status(404).json({ error: "Quest not found." });
+  }
+
+  if (quest.creatorID === reporterID) {
+    return res.status(400).json({ error: "You can't report your own quest." });
+  }
+
+  // save the report. The unique constraint blocks a second report from the same user.
+  const { error: insertError } = await supabase
+    .from("questReports")
+    .insert({ questID, reporterID });
+
+  if (insertError) {
+    if (insertError.code === "23505") {
+      return res.status(409).json({ error: "You already reported this quest." });
+    }
+
+    console.error("Error saving quest report:", insertError);
+    return res.status(500).json({ error: "Could not report quest." });
+  }
+
+  // count how many people have reported this quest so far
+  const { count: reportCount, error: countError } = await supabase
+    .from("questReports")
+    .select("id", { count: "exact", head: true })
+    .eq("questID", questID);
+
+  if (countError) {
+    console.error("Error counting quest reports:", countError);
+    return res.status(500).json({ error: "Report saved, but could not count reports." });
+  }
+
+  if (reportCount < REPORTS_TO_DELETE) {
+    return res.status(201).json({ reportCount, deleted: false });
+  }
+
+  // enough reports: remove the quest and everything attached to it
+  const { error: deleteError, step } = await deleteQuestAndRelated(questID);
+
+  if (deleteError) {
+    console.error(`Error deleting reported quest (${step}):`, deleteError);
+    return res.status(500).json({ error: `Report saved, but could not delete quest (${step}).` });
+  }
+
+  return res.status(201).json({ reportCount, deleted: true });
 });
 
 export default router;
