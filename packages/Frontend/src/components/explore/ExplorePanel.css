@@ -15,9 +15,11 @@
   padding: 28px 32px;
   box-sizing: border-box;
   overflow-y: auto;
+  /* nothing inside should ever stick out the sides */
+  overflow-x: hidden;
 
   background: white;
-  border-radius: 30px;
+  border-radius: 14px;
 
   pointer-events: auto;
 
@@ -51,9 +53,14 @@
 }
 
 .explore-quest-card {
+  /* count the padding inside the 100% width, so the card fits the panel */
+  box-sizing: border-box;
   width: 100%;
   margin-bottom: 18px;
   padding: 18px 20px;
+
+  /* long words or links wrap instead of pushing the card wider */
+  overflow-wrap: anywhere;
 
   text-align: left;
   cursor: pointer;
@@ -75,9 +82,19 @@
   font-size: 14px;
 }
 
+/* long descriptions stop after 3 lines with "..." so every card stays tidy */
+.explore-quest-description {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
 .explore-quest-details {
   display: flex;
-  gap: 20px;
+  /* time and place go on two lines if they don't fit on one */
+  flex-wrap: wrap;
+  gap: 6px 20px;
   margin-top: 14px;
 
   color: #555;

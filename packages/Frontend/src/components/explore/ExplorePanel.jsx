@@ -101,7 +101,7 @@ function ExplorePanel({ isOpen, onClose, onSelectQuest }) {
                 ))}
               </div>
 
-              <p>{quest.description}</p>
+              <p className="explore-quest-description">{quest.description}</p>
 
               <div className="explore-quest-details">
                 <span>⏱ {formatEstimatedTime(quest.estTime) || "0 minutes"}</span>
