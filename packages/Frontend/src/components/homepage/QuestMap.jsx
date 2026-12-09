@@ -339,10 +339,19 @@ function QuestMap({isPickingLocation, pickedLocation, onPickLocation, activeTagS
                         const QuestIcon = visualTag?.Icon;
 
                         return (
-                                <Marker key={quest.id} longitude={quest.location.longitude} latitude={quest.location.latitude} onClick={(event) => {event.originalEvent.stopPropagation(); setSelectedQuest(quest);}}>
-                                        <button type="button" className="quest-marker" style={{ color: visualTag?.color }}>
-                                                {QuestIcon ? <QuestIcon size={22} /> : "⚔"}
-                                        </button>
+                                <Marker 
+				  key={quest.id} 
+				  longitude={quest.location.longitude} 
+				  latitude={quest.location.latitude}
+				>
+                                  <button 
+				    type="button" 
+				    className="quest-marker" 
+				    style={{ color: visualTag?.color }}
+				    onMouseEnter={() => setSelectedQuest(quest)}
+				  >
+                                    {QuestIcon ? <QuestIcon size={22} /> : "⚔"}
+                                  </button>
                                 </Marker>
                         );
                         })}
