@@ -23,7 +23,8 @@ const { data, error } = await supabase
 });
 
 //create a new quest
-router.post("/", requireAuth , async (req, res) => {
+router.post("/", requireAuth , async (req, res) => { 
+
   const questData = req.body ?? {}; 
 	const validation = validateQuestData(questData); 
 
@@ -33,7 +34,7 @@ router.post("/", requireAuth , async (req, res) => {
 		}); 
 	}
 
-	const { title, description, estTime, locationName, address, latitude, longitude, selectedTagIds , } = questData; 
+	const { title, description, estTime, slaps, locationName, address, latitude, longitude, selectedTagIds , } = questData; 
 
     const {data : territories, error : territoryError} = await supabase
     .from("territory")
@@ -101,6 +102,7 @@ router.post("/", requireAuth , async (req, res) => {
       title,
       description,
       estTime,
+      slaps,
       creatorID: req.user.id,
       locationID: location.id,
       primaryTagID: tagIds[0],
@@ -134,6 +136,21 @@ router.post("/", requireAuth , async (req, res) => {
     return res.status(500).json({
       error: "Could not save quest tags.",
     });
+  }
+
+  const { data: completedData, error: completeError } = await supabase
+	.from("questComplete") 
+	.insert({
+		userID: req.user.id, 
+		questID: quest.id,
+	})
+	.select(); 
+
+  if (completeError) {
+	  console.error("Error automatically completing created quest:", completeError); 
+	  return res.status(500).json({
+		  error: "Quest was created, but could not be added to completed quests.", 
+	  }); 
   }
 
   return res.status(201).json(quest);

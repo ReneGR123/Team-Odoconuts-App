@@ -506,6 +506,6 @@
 }
 
 .edit-quest-container {
-    width: min(85vw, 1300px);
-    height: 85vh;
+    width: min(1050px, 92vw);
+    height: min(650px, 85vh);
 }

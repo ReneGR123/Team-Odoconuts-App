@@ -59,4 +59,55 @@ router.get("/quests-completed", requireAuth, async (req, res) => {
 	return res.json(leaderboard);
 }); 
 
+router.get("/quests-created", requireAuth, async (req, res) => {
+	const { data: quests, error: questsError } = await supabase
+	.from("quests")
+	.select("creatorID");
+
+	if (questsError) {
+		console.error("Error loading created quests:", questsError);
+		return res.status(500).json({
+			error: "Coul not load created quests.",
+		});
+	}
+
+	const { data: users, error: usersError } = await supabase
+	.from("users")
+	.select("id, usernames");
+
+	if (usersError) {
+		console.error("Error loading leaderboard users:", usersError);
+		return res.status(500).json({
+			error: "Could not load leaderboard users.",
+		});
+	} 
+
+	const createdCounts = {};
+
+	for (const quest of quests) {
+		const userID = quest.creatorID;
+
+		if (createdCounts[userID]) {
+			createdCounts[userID]++;
+		} else {
+			createdCounts[userID] = 1;
+		}
+	}
+
+	const leaderboard = Object.entries(createdCounts)
+	.map(([userID, questsCreated]) => {
+		const user = users.find((user) => user.id === userID);
+
+		return {
+			userID, 
+			username: user?.username ?? "Unknown User",
+			questsCreated,
+		};
+	})
+
+	.sort((a, b) => b.questsCreated - a.questsCreated);
+
+	return res.json(leaderboard);
+});
+
 export default router; 

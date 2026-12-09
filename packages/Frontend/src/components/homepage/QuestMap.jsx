@@ -11,6 +11,7 @@ import { useEffect, useRef, useState } from "react";
 import { getQuests } from "../../services/questService";
 import { getTerritories } from "../../services/territoryService";
 import RegionOverlay from "./RegionOverlay";
+import {TERRITORY_COLORS, DEFAULT_TERRITORY_COLOR} from "./territoryColors";
 
 //favorite imports
 import { favoriteQuest, unfavoriteQuest, getFavoriteQuests } from "../../services/favoriteService";
@@ -25,7 +26,7 @@ import RatedSlap from "../../assets/Hand-Rated.svg";
 // configure the map worker for vite
 setWorkerUrl(workerUrl);
 
-function QuestMap({isPickingLocation, pickedLocation, onPickLocation, activeTagSlug, searchQuery, onSearchResults, searchedQuest, searchedRegion, }) {
+function QuestMap({isPickingLocation, pickedLocation, onPickLocation, activeTagSlug, searchQuery, onSearchResults, searchedQuest, searchedRegion, refreshKey, }) {
 
         // lets us move the map from code (flyTo)
         const mapRef = useRef(null);
@@ -37,7 +38,11 @@ function QuestMap({isPickingLocation, pickedLocation, onPickLocation, activeTagS
 
         const features = territories.map((territory) => ({
                 type: "Feature",
-                properties: { id: territory.id, name: territory.name },
+                properties: {
+                        id: territory.id,
+                        name: territory.name,
+                        color: TERRITORY_COLORS[territory.id] ?? DEFAULT_TERRITORY_COLOR,
+                },
                 geometry: territory.boundary,
         }));
 
@@ -158,7 +163,7 @@ function QuestMap({isPickingLocation, pickedLocation, onPickLocation, activeTagS
                 loadQuests();
 		loadFavorites();
 		loadPlannedQuests(); 
-        }, []);
+        }, [refreshKey]);
 
         useEffect(() => {
                 async function loadTerritories() {
@@ -312,8 +317,9 @@ function QuestMap({isPickingLocation, pickedLocation, onPickLocation, activeTagS
                         );
                         })}
                 <Source id="territories" type="geojson" data={territoryGeoJSON}>
-                        <Layer id="territory-fill" type="fill" paint={{ "fill-color": "#105222", "fill-opacity": 0.2 }} />
-                        <Layer id="territory-outline" type="line" paint={{ "line-color": "#000000", "line-width": 2, "line-dasharray": [2, 2] }} />
+                        {/* each territory is shaded with its own color from territoryColors.js */}
+                        <Layer id="territory-fill" type="fill" paint={{ "fill-color": ["get", "color"], "fill-opacity": 0.2 }} />
+                        <Layer id="territory-outline" type="line" paint={{ "line-color": ["get", "color"], "line-width": 2, "line-dasharray": [2, 2] }} />
                 </Source>
 
                 {isPickingLocation && pickedLocation && (
