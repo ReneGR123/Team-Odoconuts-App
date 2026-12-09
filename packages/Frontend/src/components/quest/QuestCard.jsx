@@ -7,8 +7,7 @@ import RatedSlap from "../../assets/Hand-Rated.svg";
 
 
 function QuestCard({ quest, initiallyFavorited = false, onFavoriteChange, editable = false, onEdit, onDelete}) {
-  const [isFavorited, setIsFavorited] = useState(initiallyFavorited);
-  const [showDescription, setShowDescription] = useState(false); 
+  const [isFavorited, setIsFavorited] = useState(initiallyFavorited); 
   const photoUrl = quest.photos?.length > 0 ? getQuestPhotoUrl(quest.photos[0].storagePath) : null;
 
   const totalMinutes = quest.estTime ?? 0; 
@@ -92,35 +91,12 @@ function QuestCard({ quest, initiallyFavorited = false, onFavoriteChange, editab
                   />
           ))}
          </div>
-      <p className="quest-card-description" 
-	  onClick={() => setShowDescription(true)}
-	  >{quest.description}</p>
+      <p className="quest-card-description">
+	  {quest.description}
+      </p>
 
 	 <p>⏱ {formattedTime || "0 minutes"}</p>
 	 <p>📍 {quest.location?.name}</p>
-
-      {showDescription && (
-	  <div
-	      className="description-overlay"
-	      onClick={() => setShowDescription(false)}
-	  >
-	      <div
-	         className="description-popup"
-	         onClick={(event) => event.stopPropagation()}
-	      >
-	        <h3>{quest.title}</h3>
-
-	        <p>{quest.description}</p>
-
-	        <button
-	           type="button"
-	           onClick={() => setShowDescription(false)}
-	        >
-	          Close
-	        </button>
-	     </div>
-	   </div>
-      )}
 
     </div>
     </article>
