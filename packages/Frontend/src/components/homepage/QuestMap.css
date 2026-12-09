@@ -1,0 +1,226 @@
+.map-quest-content-popup .quest-photo {
+  width: 100%;
+  height: 100%;
+
+  position: absolute; 
+  inset: 0; 
+
+  object-fit: cover; 
+  display: block; 
+}
+
+.quest-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.quest-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid;
+  border-radius: 999px;
+  padding: 4px 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.map-quest-content-popup .maplibregl-popup-content {
+  width: 600px; 
+  padding: 0; 
+  border-radius: 20px; 
+  overflow: hidden; 
+
+  background: white; 
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); 
+}
+
+.map-quest-content-popup .quest-popup-layout {
+  display: flex;
+  width: 100%;
+  min-height: 320px;
+  align-self: stretch;
+}
+
+.map-quest-content-popup .quest-popup-details {
+  flex: 1;
+  padding: 28px 26px;
+  box-sizing: border-box;
+}
+
+.map-quest-content-popup .quest-popup-content {
+  width: 100%; 
+  box-sizing: border-box; 
+  font-family: "Poppins", sans-serif;
+}
+
+.map-quest-content-popup .quest-popup-photo-container {
+  position: relative;
+
+  width: 240px;
+  min-width: 240px;
+
+  display: flex;
+  align-self: stretch;
+}
+
+.map-quest-content-popup .quest-popup-photo-container .favorite-button {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  bottom: auto;
+  right: auto;
+
+  z-index: 10;
+
+  width: 42px;
+  height: 42px;
+  padding: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: transparent;
+  border: none;
+  color: white; 
+
+  cursor: pointer;
+  box-shadow: none;
+}
+
+.map-quest-content-popup .quest-popup-photo-container .favorite-button svg {
+  width: 26px;
+  height: 26px;
+  stroke: white; 
+}
+
+.map-quest-content-popup .quest-popup-title {
+  margin: 0 0 14px;
+
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #222;
+}
+
+.map-quest-content-popup .quest-popup-description {
+  margin: 0 0 18px;
+
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: #000;
+}
+
+.map-quest-content-popup .quest-popup-info {
+  margin: 10px 0;
+
+  font-size: 14px;
+  font-weight: 500;
+  color: #000;
+}
+
+.map-quest-content-popup .quest-popup-region {
+  margin: 14px 0 0;
+  font-size: 13px; 
+
+  font-size: 13px;
+  color: #4f8a5b;
+}
+
+.map-quest-content-popup .quest-popup-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.map-quest-content-popup .plan-quest-button {
+  padding: 10px 16px;
+
+  border: 2px solid #7a608a;
+  border-radius: 10px;
+
+  background: #7a608a;
+  color: white;
+
+  font-family: "Poppins", sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.map-quest-content-popup .plan-quest-button:hover {
+  background: #684f78;
+  border-color: #684f78;
+}
+
+.map-quest-content-popup .complete-quest-button {
+  padding: 10px 16px;
+
+  border: 2px solid #7a608a;
+  border-radius: 10px;
+
+  background: white;
+  color: #7a608a;
+
+  font-family: "Poppins", sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.map-quest-content-popup .complete-quest-button:hover {
+  background: #f4eff7;
+}
+
+.map-quest-content-popup .quest-region-link {
+  color: #4f8a5b;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.map-quest-content-popup .quest-region-link:hover {
+  text-decoration: underline;
+}
+
+.map-quest-content-popup .quest-photo-placeholder {
+  position: absolute;
+  inset: 0;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+
+  background: #e5e5e5;
+  color: #888;
+
+  font-family: "Poppins", sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.map-quest-content-popup .quest-photo-placeholder svg {
+  stroke: #888;
+}
+
+.map-quest-content-popup .quest-popup-slaps {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin: 0.5rem 0;
+}
+
+.map-quest-content-popup .quest-popup-slaps img {
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+}

@@ -1,5 +1,7 @@
 import { supabase } from "../utils/supabase";
 
+const API_URL = import.meta.env.VITE_API_URL || ""; 
+
 //This checks if the user is logged in and gives the backend the token if so
 export async function apiRequest(path, options = {}) {
   const {
@@ -7,7 +9,7 @@ export async function apiRequest(path, options = {}) {
   } = await supabase.auth.getSession();
   const token = session?.access_token;
 
-  const response = await fetch(`/api${path}`, {
+  const response = await fetch(`${API_URL}/api${path}`, {
     ...options,
     headers: {
       "Content-Type": "application/json",

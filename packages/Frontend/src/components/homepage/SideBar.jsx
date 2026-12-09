@@ -6,16 +6,21 @@ import {
   Heart,
   BarChart3,
   Sparkles,
-  Navigation
-} from "lucide-react"; 
-import { FriendsTab } from "../FriendsTab";
+} from "lucide-react";
+
+import { FriendsTab } from "../friends/FriendsTab";
 import "./SideBar.css";
 
-function SideBar({ onCreateQuest }) {
+function SideBar({ onCreateQuest, onFavorites, onFriends }) {
   const [isOverlayOpen, setIsOverlayOpen] = useState(false);
+
   return (
     <div className="side-bar">
-      <button className="sidebar-button" aria-label="Add Quest" onClick={onCreateQuest}>
+      <button
+        className="sidebar-button"
+        aria-label="Add Quest"
+        onClick={onCreateQuest}
+      >
         <Plus />
       </button>
 
@@ -25,24 +30,27 @@ function SideBar({ onCreateQuest }) {
         <Compass />
       </button>
 
-      <button className="sidebar-button" aria-label="Add Quest">
-        <Plus />
-      </button>
-
       <button
         className="sidebar-button"
         aria-label="Friends"
-        onClick={() => setIsOverlayOpen(true)}
+        onClick={() => {
+		setIsOverlayOpen((prev) => !prev); 
+		onFriends(); 
+	}}
       >
         <Users />
       </button>
 
-      <FriendsTab 
-        isOpen={isOverlayOpen} 
+      <FriendsTab
+        isOpen={isOverlayOpen}
         onClose={() => setIsOverlayOpen(false)}
       />
 
-      <button className="sidebar-button" aria-label="Favorites">
+      <button
+        className="sidebar-button"
+        aria-label="Favorites"
+        onClick={onFavorites}
+      >
         <Heart />
       </button>
 

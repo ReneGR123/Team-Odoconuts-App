@@ -10,8 +10,18 @@
 
   padding: 12px 26px;
   box-sizing: border-box;
+
+  /* how wide the side menu is: a quarter of the screen, but never tiny */
+  --menu-width: max(25vw, 280px);
+
+  /* slide the content over when the menu opens */
+  transition: padding-right 0.3s ease;
 }
 
+/* menu open: make room for it on the right */
+.profile-page.menu-open {
+  padding-right: calc(var(--menu-width) + 26px);
+}
 
 /* Back button */
 .back-button {
@@ -63,8 +73,50 @@
   background-color: #d9d9d9;
 
   flex-shrink: 0;
+  overflow: hidden; 
+  cursor: pointer;
+
+  display: flex; 
+  align-items: center; 
+  justify-content: center; 
 }
 
+.profile-picture-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+.profile-picture {
+  width: 165px;
+  height: 165px;
+
+  border-radius: 50%;
+  background-color: #d9d9d9;
+
+  flex-shrink: 0;
+  overflow: hidden; 
+  cursor: pointer;
+
+  display: flex; 
+  align-items: center; 
+  justify-content: center; 
+}
+
+.profile-picture-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+/* someone else's picture isn't clickable like yours */
+.profile-picture-readonly {
+  cursor: default;
+  font-size: 56px;
+  font-weight: 600;
+  color: #555;
+}
 
 /* Username */
 .profile-info h1 {
@@ -161,41 +213,44 @@
   display: flex;
   align-items: flex-start;
   gap: 14px;
+
+  transition: right 0.3s ease;
+}
+
+/* logo + hamburger move over with the rest of the page */
+.profile-page.menu-open .profile-side-nav {
+  right: calc(var(--menu-width) + 20px);
 }
 
 
 /* SLAP logo */
 .profile-slap-logo {
-  margin-top: 3px;
+  position: absolute;
+  top: 8px;
+  left: -120px;
+
+  width: 100px;
+  height: auto;
+
   padding: 0;
-  border: none; 
-
+  border: none;
   background: none;
-  color: black;
-
-  font-size: 30px;
-  font-weight: 500;
-  line-height: 1;
-
   cursor: pointer;
 }
 
-/* container for side buttons */
-.profile-nav-buttons {
-  display: flex; 
-  flex-direction: column;
-  align-items: center; 
-  gap: 6px;
+.profile-slap-logo img {
+  width: 100%; 
+  height: auto; 
+  display: block;
 }
-
 
 /* individual buttons */
 .profile-nav-button {
   width: 44px; 
   height: 44px;
   display: flex;
-  flex-direction: column;
   align-items: center;
+  justify-content: center;
 
   padding: 0; 
 
@@ -218,78 +273,345 @@
   stroke-width: 1.5;
 }
 
-/* Hamburger menu: wraps the button and popup */
-.menu-wrapper {
-  position: relative;
+.profile-nav-button:hover {
+  background-color: #f2f2f2;
 }
 
-/* Popup box that opens under the hamburger */
-.menu-popup {
-  position: absolute;
-  top: calc(100% + 6px);
-  right: 0;
-  z-index: 20;
+.profile-nav-button svg {
+  width: 28px;
+  height: 28px;
 
-  min-width: 160px;
-  padding: 6px;
+  stroke-width: 1.5;
+}
+
+/* Side menu that slides in from the right */
+.profile-menu {
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: 50;
+
+  width: var(--menu-width);
+  height: 100vh;
+  box-sizing: border-box;
+  padding: 20px 18px;
+
+  display: flex;
+  flex-direction: column;
 
   background-color: white;
-  border: 1px solid #dddddd;
-  border-radius: 8px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  border-left: 1px solid #dddddd;
+  /* shadow inside the menu, along its left edge */
+  box-shadow: inset 8px 0 16px -8px rgba(0, 0, 0, 0.12);
+
+  /* parked just off the right edge until opened */
+  transform: translateX(100%);
+  visibility: hidden;
+  transition: transform 0.3s ease, visibility 0s linear 0.3s;
 }
 
-/* Each option inside the popup */
-.menu-item {
+.profile-menu.open {
+  transform: translateX(0);
+  visibility: visible;
+  transition: transform 0.3s ease, visibility 0s;
+}
+
+.profile-menu-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  margin-bottom: 16px;
+}
+
+/* back arrow (when there is one) + title */
+.profile-menu-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.profile-menu-header h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.profile-menu-close {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
 
-  width: 100%;
-  padding: 10px 12px;
+  width: 40px;
+  height: 40px;
+  padding: 0;
 
   border: none;
-  border-radius: 6px;
+  border-radius: 8px;
+  background: none;
+  color: black;
+  cursor: pointer;
+}
+
+.profile-menu-close:hover {
+  background-color: #f2f2f2;
+}
+
+.profile-menu-items {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.profile-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  width: 100%;
+  padding: 12px 14px;
+
+  border: none;
+  border-radius: 8px;
   background: none;
   color: black;
 
   font-family: "Inter", sans-serif;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 500;
   text-align: left;
 
-  white-space: nowrap;
   cursor: pointer;
 }
 
-.menu-item:hover {
+.profile-menu-item:hover {
   background-color: #f2f2f2;
 }
 
-.menu-item-danger {
+.profile-menu-item svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 1.8;
+  flex-shrink: 0;
+}
+
+/* margin-top: auto pushes Log Out to the very bottom */
+.profile-menu-logout {
+  margin-top: auto;
   color: #d92d20;
 }
 
-.menu-item-danger:hover {
+.profile-menu-logout:hover {
   background-color: #fef3f2;
 }
 
-
 .quest-grid {
   display: grid; 
-  grid-template-columns: repeat(4, 1fr); 
+  /* as many 300px columns as fit (max 4), so cards wrap when the menu opens */
+  grid-template-columns: repeat(auto-fill, 300px); 
+  max-width: calc(300px * 4 + 16px * 3);
   gap: 16px; 
 
   margin: 18px 55px 0 55px; 
 }
 
 .quest-card {
-  width: 100%; 
-  aspect-ratio: 1 / 1; 
+  position: relative; 
+
+  width: 300px; 
+  height: 300px; 
 
   background-color: #d9d9d9; 
-  border-radius: 6px; 
 
+  border-radius: 20px; 
   overflow: hidden; 
+
+  flex-shrink: 0; 
 } 
+
+.quest-card-image {
+  position: absolute; 
+  top: 0; 
+  left: 0; 
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover; 
+  object-position: center; 
+
+  display: block; 
+}
+
+.quest-card-details {
+  position: absolute;
+  inset: 0;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+
+  padding: 24px;
+  box-sizing: border-box;
+
+  background: rgba(0, 0, 0, 0.65);
+  color: white;
+
+  opacity: 0;
+  transition: opacity 0.25s ease;
+
+  z-index: 1;
+}
+
+.quest-card:hover .quest-card-details {
+  opacity: 1; 
+}
+
+.quest-card-details h2 {
+  margin: 0 0 8px;
+  font-size: 24px;
+}
+
+.quest-card-details p {
+  margin: 4px 0;
+}
+
+.quest-card-description {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.quest-card .favorite-button {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+
+  background: transparent;
+  border: none;
+  padding: 0;
+
+  color: white;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  cursor: pointer;
+  z-index: 3;
+}
+
+.quest-card .favorite-button svg {
+  width: 30px; 
+  height: 30px; 
+  stroke-width: 2.5; 
+}
+
+.quest-card .edit-quest-button {
+  position: absolute;
+  top: 58px;
+  right: 16px;
+
+  background: transparent;
+  border: none;
+  padding: 0;
+
+  color: white;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  cursor: pointer;
+  z-index: 3;
+}
+
+.quest-card .edit-quest-button svg {
+  width: 28px;
+  height: 28px;
+  stroke-width: 2.5;
+}
+
+.quest-card .delete-quest-button {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+
+  background: transparent;
+  border: none;
+  padding: 0;
+
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  cursor: pointer;
+  z-index: 3;
+}
+
+.quest-card .delete-quest-button svg {
+  width: 28px;
+  height: 28px;
+  stroke-width: 2.5;
+}
+
+.description-overlay {
+  position: absolute;
+  inset: 0;
+
+  background: rgba(0, 0, 0, 0.75);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 20px;
+  box-sizing: border-box;
+
+  z-index: 10;
+}
+
+.description-popup {
+  width: 100%;
+  max-height: 240px;
+  overflow-y: auto;
+
+  background: white;
+  color: black;
+
+  border-radius: 12px;
+  padding: 18px;
+  box-sizing: border-box;
+}
+
+.description-popup h3 {
+  margin: 0 0 10px;
+}
+
+.description-popup p {
+  margin: 0 0 15px;
+  line-height: 1.4;
+}
+
+.description-popup button {
+  cursor: pointer;
+}
+
+.quest-card-slaps {
+    display: flex;
+    align-items: center;
+    gap: 0.2rem;
+    margin: 0.5rem 0;
+}
+
+.quest-card-slaps img {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+}
