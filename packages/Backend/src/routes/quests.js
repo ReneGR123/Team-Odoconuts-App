@@ -324,6 +324,42 @@ router.delete("/:questID", requireAuth, async (req, res) => {
 	  }); 
   }
 
+  const { error: tagDeleteError } = await supabase
+	.from("questTags")
+	.delete()
+	.eq("questID", questID); 
+
+  if (tagDeleteError) {
+	  console.error("Error deleting quest tags:", tagDeleteError); 
+	  return res.status(500).json({
+		  error: "Could not delete quest tags.", 
+	  }); 
+  }
+
+  const { error: favoriteDeleteError } = await supabase
+	.from("questFavorites")
+	.delete()
+	.eq("questID", questID); 
+
+  if (favoriteDeleteError) {
+	  console.error("Error deleting quest favorites:", favoriteDeleteError); 
+	  return status(500).json({
+		  error: "Could not delete quest favorites.", 
+	  }); 
+  }
+
+  const { error: plannedDeleteError } = await supabase
+	.from("questPlanned")
+	.delete()
+	.eq("questID", questID); 
+
+  if (plannedDeleteError) {
+	  console.error("Error deleting planned quest enteries:", plannedDeleteError); 
+	  return res.status(500).json({
+		  error: "Could not delete planned quest enteries.", 
+	  }); 
+  }
+
   // Delete the quest
   const { error: deleteError } = await supabase
     .from("quests")
@@ -332,9 +368,12 @@ router.delete("/:questID", requireAuth, async (req, res) => {
     .eq("creatorID", req.user.id);
 
   if (deleteError) {
-    console.error("Error deleting quest:", deleteError);
+    console.error("Error deleting quest:", deleteError); 
+
     return res.status(500).json({
-      error: "Could not delete quest.",
+	    error: "Could not delete quest.", 
+	    details: deleteError.message, 
+	    code: deleteError.code, 
     });
   }
 

@@ -112,3 +112,16 @@
   color: grey;
   font-size: 12px;
 }
+
+.region-quest-slaps {
+    display: flex;
+    align-items: center;
+    gap: 0.15rem;
+    margin: 0.35rem 0;
+}
+
+.region-quest-slaps img {
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
+}
