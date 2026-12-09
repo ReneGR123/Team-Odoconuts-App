@@ -10,13 +10,14 @@ import {logOut} from "../../services/authService.js";
 import { getFavoriteQuests } from "../../services/favoriteService";
 import { uploadProfilePicture, saveProfilePicture, getProfilePictureUrl, getMyProfile } from "../../services/photoService"; 
 import { getCompletedQuests } from "../../services/questCompleteService";
-import slapLogo from "../../assets/SLAP_Logo.png";
+import slapLogo from "../../assets/SLAP_Logo.svg";
 import { getPlannedQuests } from "../../services/plannedService";
 import { getQuesterProfile } from "../../services/friendService";
 import { useAuth } from "../../services/authContext";
 import { FellowQuesters } from "../friends/FellowQuesters";
 import CreateQuest from "../quest/CreateQuest";
 import { saveQuestDraft, getQuestDraft, clearQuestDraft } from "../../services/questDraft";
+import { Leaderboard } from "../leaderboard/Leaderboard";
 
 function UserProfile() {
 	const { userID } = useParams();
@@ -43,6 +44,8 @@ function ProfilePage() {
 	);
 	// goes up by one after the overlay closes, so your created quests reload
 	const [questsVersion, setQuestsVersion] = useState(0);
+	// Hall of Fame overlay
+	const [isLeaderboardOpen, setIsLeaderboardOpen] = useState(false);
 	const [menuOpen, setMenuOpen] = useState(false);
 	// what the side menu is showing: "main" (the buttons) or "questers"
 	const [menuView, setMenuView] = useState("main");
@@ -199,6 +202,11 @@ function ProfilePage() {
 	setIsCreateQuestOpen(true);
   }
 
+  function openLeaderboard() {
+	closeMenu();
+	setIsLeaderboardOpen(true);
+  }
+
   function closeCreateQuest() {
 	setIsCreateQuestOpen(false);
 	setPickedLocation(null);
@@ -353,8 +361,7 @@ function ProfilePage() {
 	          Questers
 	        </button>
 
-	        {/* these two don't do anything yet */}
-	        <button className="profile-menu-item">
+	        <button className="profile-menu-item" onClick={openLeaderboard}>
 	          <BarChart3 />
 	          Leaderboard
 	        </button>
@@ -504,6 +511,11 @@ function ProfilePage() {
 	     />
        ))}
      </div>
+       {/* Hall of Fame */}
+       {isLeaderboardOpen && (
+	<Leaderboard onClose={() => setIsLeaderboardOpen(false)} />
+       )}
+
        {/* same Create Quest overlay as the map's sidebar */}
        {isCreateQuestOpen && (
 	<div className="create-quest-backdrop" onClick={closeCreateQuest}>

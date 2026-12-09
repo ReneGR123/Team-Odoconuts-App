@@ -28,14 +28,14 @@
   align-items: center;
   justify-content: center;
 
-  background: #7a608a;
+  background: #9971e9;
 }
 
 .Slap-icon-white {
-  width: 61px;
-  height: 39px;
+  width: 57px;
+  height: 35px;
   object-fit: contain;
-  transform: translateY(7px);
+  transform: translateY(10px);
 }
 
 .search-bar {
@@ -75,7 +75,7 @@
   padding: 10px 16px 8px; 
 
   background: white; 
-  color: #7a608a; 
+  color: #9971e9; 
 
   font-size: 18px; 
   font-weight: 500; 
