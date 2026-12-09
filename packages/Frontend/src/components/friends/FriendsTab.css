@@ -274,3 +274,32 @@
   text-align: left;
   cursor: pointer;
 }
+
+/* Questers view inside the profile side menu */
+.fellow-questers {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.fellow-questers-search {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+
+  border: none;
+  border-radius: 14px;
+  outline: none;
+  background-color: #f3f3f3;
+
+  font: inherit;
+}
+
+/* the list scrolls if you have lots of fellow questers */
+.fellow-questers-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
