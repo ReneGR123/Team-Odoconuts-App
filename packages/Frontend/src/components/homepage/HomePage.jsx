@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { Check, MapPin } from "lucide-react";
 
 import QuestMap from "./QuestMap.jsx";
 import TopBar from "./TopBar";
@@ -188,7 +189,8 @@ function HomePage() {
             }
           }}
         >
-          Confirm location
+          {pickedLocation ? <Check size={20} /> : <MapPin size={20} />}
+          {pickedLocation ? "Confirm location" : "Tap the map to pick a spot"}
         </button>
       )}
     </div>
