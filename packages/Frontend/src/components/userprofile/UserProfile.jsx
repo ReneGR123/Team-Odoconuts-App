@@ -1,11 +1,11 @@
 import { useNavigate, useParams, useLocation } from "react-router-dom";
-import { ArrowLeft, BookOpen, Heart, Pencil, Footprints, Users, BarChart3, Plus, Menu } from "lucide-react";
+import { ArrowLeft, BookOpen, Heart, Pencil, Footprints, Users, BarChart3, Plus, Menu, X, LogOut } from "lucide-react";
 import "./UserProfile.css";
 import QuestCard from "../quest/QuestCard";
 import EditQuest from "../quest/EditQuest";
 import { getMyCreatedQuests, updateQuest, deleteQuest } from "../../services/questService";
 import { supabase } from "../../utils/supabase";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import {logOut} from "../../services/authService.js";
 import { getFavoriteQuests } from "../../services/favoriteService";
 import { uploadProfilePicture, saveProfilePicture, getProfilePictureUrl, getMyProfile } from "../../services/photoService"; 
@@ -14,9 +14,16 @@ import slapLogo from "../../assets/SLAP_Logo.png";
 import { getPlannedQuests } from "../../services/plannedService";
 import { getQuesterProfile } from "../../services/friendService";
 import { useAuth } from "../../services/authContext";
-
+import { FellowQuesters } from "../friends/FellowQuesters";
+import CreateQuest from "../quest/CreateQuest";
+import { saveQuestDraft, getQuestDraft, clearQuestDraft } from "../../services/questDraft";
 
 function UserProfile() {
+	const { userID } = useParams();
+	return <ProfilePage key={userID ?? "me"} />;
+}
+
+function ProfilePage() {
   	const navigate = useNavigate();
 	// /profile is your page, /profile/:userID is someone else's
 	const { userID } = useParams();
@@ -24,8 +31,21 @@ function UserProfile() {
 	const isOwnProfile = !userID || userID === user?.id;
 	const location = useLocation();
 	const previewQuester = location.state?.quester ?? null;
+	// Create Quest overlay. It reopens by itself when you come back from the map
+	const isResumingQuest = location.state?.resumeCreateQuest === true;
+	const [isCreateQuestOpen, setIsCreateQuestOpen] = useState(isResumingQuest);
+	const [pickedLocation, setPickedLocation] = useState(
+		isResumingQuest ? location.state.pickedLocation ?? null : null
+	);
+	// what was filled in before going to the map
+	const [questDraft, setQuestDraft] = useState(() =>
+		isResumingQuest ? getQuestDraft() : null
+	);
+	// goes up by one after the overlay closes, so your created quests reload
+	const [questsVersion, setQuestsVersion] = useState(0);
 	const [menuOpen, setMenuOpen] = useState(false);
-	const menuRef = useRef(null);
+	// what the side menu is showing: "main" (the buttons) or "questers"
+	const [menuView, setMenuView] = useState("main");
 	const [quests, setQuests] = useState([]);
 	const [activeTab, setActiveTab] = useState("created"); 
 	//favorites state 
@@ -39,6 +59,8 @@ function UserProfile() {
 	const [editingQuest, setEditingQuest] = useState(null);
 	//planned quest state
 	const [plannedQuests, setPlannedQuests] = useState([]); 
+	
+	
 
 	console.log("ACTIVE TAB:", activeTab); 
 
@@ -55,7 +77,7 @@ function UserProfile() {
 		}
 
 		loadMyQuests();
-	}, [isOwnProfile]);
+	}, [isOwnProfile, questsVersion]);
 
 	 useEffect(() => {
   if (!isOwnProfile) return;
@@ -148,20 +170,58 @@ function UserProfile() {
 
   //closes the menu when clicking outside of it
   useEffect(() => {
-	if(!menuOpen) return;
+	if (!menuOpen) return;
 
-
-	function handleClickOutside(event) {
-		if (menuRef.current && !menuRef.current.contains(event.target)) {
+	function handleKeyDown(event) {
+		if (event.key === "Escape") {
 			setMenuOpen(false);
+			setMenuView("main");
 		}
 	}
-		document.addEventListener("click", handleClickOutside);
 
-		return () => {
-			document.removeEventListener("click", handleClickOutside);
-		};
+	document.addEventListener("keydown", handleKeyDown);
+
+	return () => {
+		document.removeEventListener("keydown", handleKeyDown);
+	};
   }, [menuOpen]);
+
+    // clear the "came back from the map" note once it's used, so going back
+  // or refreshing doesn't reopen the overlay
+  useEffect(() => {
+	if (location.state?.resumeCreateQuest) {
+		navigate(location.pathname, { replace: true, state: null });
+	}
+  }, [location.state, location.pathname, navigate]);
+
+  function openCreateQuest() {
+	closeMenu();
+	setIsCreateQuestOpen(true);
+  }
+
+  function closeCreateQuest() {
+	setIsCreateQuestOpen(false);
+	setPickedLocation(null);
+	setQuestDraft(null);
+	clearQuestDraft();
+	// a new quest may have just been made, so reload your created quests
+	setQuestsVersion((version) => version + 1);
+  }
+
+  // the form needs the map to pick a spot: save what's filled in,
+  // go to the map, and the map sends you back here when you confirm
+  function chooseQuestLocation(draft) {
+	saveQuestDraft(draft);
+	navigate("/", {
+		state: { pickLocationFor: location.pathname, pickedLocation },
+	});
+  }
+
+  // closing the menu also takes it back to the main buttons
+  function closeMenu() {
+	setMenuOpen(false);
+	setMenuView("main");
+  }
 
   async function handleLogOut() {
 	try{
@@ -245,46 +305,71 @@ function UserProfile() {
        console.error("Could not delete quest:", error.message);
    }
 }
-
   return (
-    <div className="profile-page">
+    <div className={`profile-page ${menuOpen ? "menu-open" : ""}`}>
 	
-	  {/* right side of user profile */}
+	  {/* top right: logo + hamburger */}
 	<div className="profile-side-nav">
 	 <button className="profile-slap-logo" onClick={() => navigate("/")} >
 	  <img src={slapLogo} alt="SLAP" /> 
 	  </button>
 
-	<div className="profile-nav-buttons">
-		<div className="menu-wrapper" ref={menuRef}>
-			<button className="profile-nav-button" aria-label="Menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
-				<Menu />
-			</button>
-
-			{menuOpen && (
-				<div className="menu-popup">
-					<button className="menu-item menu-item-danger" onClick={() => handleLogOut()}>
-						Log Out
-					</button>
-				</div>
-			)}
-		</div>
-
-
-	   <button className="profile-nav-button" aria-label="Friends">
-	     <Users />
-	  </button>
-
-	  <button className="profile-nav-button" aria-label="leaderboard">
-	    <BarChart3 />
-	  </button>
-
-	  <button className="profile-nav-button" aria-label="Create Quest"> 
-	    <Plus /> 
-	  </button>
-	</div>
+	<button
+	   className="profile-nav-button"
+	   aria-expanded={menuOpen}
+	   onClick={() => (menuOpen ? closeMenu() : setMenuOpen(true))}
+	>
+	   <Menu />
+	</button>
        </div>
-	
+
+	{/* side menu, slides in from the right */}
+	<aside className={`profile-menu ${menuOpen ? "open" : ""}`} aria-hidden={!menuOpen}>
+	  <div className="profile-menu-header">
+	    <div className="profile-menu-title">
+	      {menuView !== "main" && (
+	        <button className="profile-menu-close" aria-label="Back to menu" onClick={() => setMenuView("main")}>
+	          <ArrowLeft />
+	        </button>
+	      )}
+	      <h2>{menuView === "questers" ? "Questers" : "Menu"}</h2>
+	    </div>
+	    <button className="profile-menu-close" aria-label="Close menu" onClick={closeMenu}>
+	      <X />
+	    </button>
+	  </div>
+
+	  {menuView === "questers" ? (
+	    <FellowQuesters />
+	  ) : (
+	    <>
+	      <nav className="profile-menu-items">
+	        <button className="profile-menu-item" onClick={() => setMenuView("questers")}>
+	          <Users />
+	          Questers
+	        </button>
+
+	        {/* these two don't do anything yet */}
+	        <button className="profile-menu-item">
+	          <BarChart3 />
+	          Leaderboard
+	        </button>
+
+	        <button className="profile-menu-item" onClick={openCreateQuest}>
+	          <Plus />
+	          Create Quest
+	        </button>
+	      </nav>
+
+	      {/* pinned to the bottom */}
+	      <button className="profile-menu-item profile-menu-logout" onClick={() => handleLogOut()}>
+	        <LogOut />
+	        Log Out
+	      </button>
+	    </>
+	  )}
+	</aside>
+
 	  {/* back button user profile */}
       <button className="back-button" onClick={() => navigate("/")}>
         <ArrowLeft />
@@ -414,6 +499,22 @@ function UserProfile() {
 	     />
        ))}
      </div>
+       {/* same Create Quest overlay as the map's sidebar */}
+       {isCreateQuestOpen && (
+	<div className="create-quest-backdrop" onClick={closeCreateQuest}>
+	  <div
+	    className="create-quest-modal"
+	    onClick={(event) => event.stopPropagation()}
+	  >
+	    <CreateQuest
+	      pickedLocation={pickedLocation}
+	      initialDraft={questDraft}
+	      onChooseLocation={chooseQuestLocation}
+	      onClose={closeCreateQuest}
+	    />
+	  </div>
+	</div>
+       )}
        
        {editingQuest && (
 	       <EditQuest

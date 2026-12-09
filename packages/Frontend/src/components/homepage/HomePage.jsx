@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import QuestMap from "./QuestMap.jsx";
 import TopBar from "./TopBar";
@@ -8,9 +9,18 @@ import CreateQuest from "../quest/CreateQuest.jsx";
 import FavoritesPanel from "../favorites/FavoritesPanel";
 
 function HomePage() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  // set when the profile sent you here to pick a spot for a new quest:
+  // the profile page to go back to once you confirm
+  const [returnTo, setReturnTo] = useState(
+    location.state?.pickLocationFor ?? null
+  );
+  // the spot that was picked before coming here, kept in case you go back without picking
+  const [locationBefore] = useState(location.state?.pickedLocation ?? null);
   const [isCreateQuestOpen, setIsCreateQuestOpen] = useState(false);
-  const [isPickingLocation, setIsPickingLocation] = useState(false);
-  const [pickedLocation, setPickedLocation] = useState(null);
+  const [isPickingLocation, setIsPickingLocation] = useState(returnTo !== null);
+  const [pickedLocation, setPickedLocation] = useState(locationBefore);
   const [isFavoritesOpen, setIsFavoritesOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchResults, setSearchResults] = useState({
@@ -20,6 +30,21 @@ function HomePage() {
   const [searchedQuest, setSearchedQuest] = useState(null);
   const [searchedRegion, setSearchedRegion] = useState(null); 
   const [activeTagSlug, setActiveTagSlug] = useState(null);
+
+  // clear the note from the profile once it's used, so going back or
+  // refreshing doesn't start picking a spot again
+  useEffect(() => {
+    if (location.state?.pickLocationFor) {
+      navigate(location.pathname, { replace: true, state: null });
+    }
+  }, [location.state, location.pathname, navigate]);
+
+  // back to the profile, where the Create Quest overlay reopens with this spot
+  function returnToProfile(spot) {
+    navigate(returnTo, {
+      state: { resumeCreateQuest: true, pickedLocation: spot },
+    });
+  }
 
   function closeCreateQuest() {
     setIsCreateQuestOpen(false);
@@ -55,6 +80,8 @@ function HomePage() {
 
       <SideBar
         onCreateQuest={() => {
+          // starting a quest here instead, so forget about going back to the profile
+          setReturnTo(null);
           setIsCreateQuestOpen(true);
           setIsPickingLocation(false);
         }}
@@ -101,7 +128,13 @@ function HomePage() {
           className="confirm-location-button"
           type="button"
           disabled={!pickedLocation}
-          onClick={() => setIsPickingLocation(false)}
+          onClick={() => {
+            if (returnTo) {
+              returnToProfile(pickedLocation);
+            } else {
+              setIsPickingLocation(false);
+            }
+          }}
         >
           Confirm location
         </button>

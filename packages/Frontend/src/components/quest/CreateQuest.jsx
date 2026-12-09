@@ -78,13 +78,14 @@ function WheelPicker({ label, max, value, onChange }) {
     );
 }
  
-function CreateQuest({ pickedLocation, onChooseLocation, onClose }) {
-    const [title, setTitle] = useState("");
-    const [description, setDescription] = useState("");
-    const [locationName, setLocationName] = useState("");
-    const [photos, setPhotos] = useState([]);
+// initialDraft: what was already filled in, when coming back from picking a spot on the map
+function CreateQuest({ pickedLocation, onChooseLocation, onClose, initialDraft = null }) {
+    const [title, setTitle] = useState(initialDraft?.title ?? "");
+    const [description, setDescription] = useState(initialDraft?.description ?? "");
+    const [locationName, setLocationName] = useState(initialDraft?.locationName ?? "");
+    const [photos, setPhotos] = useState(initialDraft?.photos ?? []);
     const [tags, setTags] = useState([]);
-    const [selectedTagIds, setSelectedTagIds] = useState([]);
+    const [selectedTagIds, setSelectedTagIds] = useState(initialDraft?.selectedTagIds ?? []);
 
     useEffect(() => {
     async function loadTags() {
@@ -139,15 +140,22 @@ function CreateQuest({ pickedLocation, onChooseLocation, onClose }) {
             return [...currentIds, tag.id];
         });
     }
-    const [slaps, setSlaps] = useState(null);
-    const [duration, setDuration] = useState({
-        days: 0,
-        hours: 0,
-        minutes: 0,
-    });
+    const [slaps, setSlaps] = useState(initialDraft?.slaps ?? null);
+    const [duration, setDuration] = useState(
+        initialDraft?.duration ?? {
+            days: 0,
+            hours: 0,
+            minutes: 0,
+        }
+    );
     const slapOptions = [1, 2, 3, 4, 5];
     const [hoveredSlaps, setHoveredSlaps] = useState(null);
-    const [photoPreview, setPhotoPreview] = useState(null);
+    // rebuild the photo preview from the saved photos, if there are any
+    const [photoPreview, setPhotoPreview] = useState(() =>
+        initialDraft?.photos?.length > 0
+            ? URL.createObjectURL(initialDraft.photos[0])
+            : null
+    );
 
     useEffect(() => {
 	    return () => {
@@ -260,7 +268,22 @@ function CreateQuest({ pickedLocation, onChooseLocation, onClose }) {
                         </div>
 
                         <div className="quest-fields">
-                            <button type="button" onClick={onChooseLocation}>
+                            {/* hands over everything filled in so far, so the
+                                profile page can bring it back after the map */}
+                            <button
+                                type="button"
+                                onClick={() =>
+                                    onChooseLocation({
+                                        title,
+                                        description,
+                                        locationName,
+                                        photos,
+                                        selectedTagIds,
+                                        slaps,
+                                        duration,
+                                    })
+                                }
+                            >
                                 {pickedLocation
                                     ? "Change location on map"
                                     : "Choose location on map"}
