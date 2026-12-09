@@ -78,7 +78,7 @@ function WheelPicker({ label, max, value, onChange }) {
     );
 }
  
-function CreateQuest({ pickedLocation, onChooseLocation, onClose }) {
+function CreateQuest({ pickedLocation, onChooseLocation, onClose, onQuestCreated }) {
     const [title, setTitle] = useState("");
     const [description, setDescription] = useState("");
     const [locationName, setLocationName] = useState("");
@@ -186,8 +186,9 @@ function CreateQuest({ pickedLocation, onChooseLocation, onClose }) {
                 longitude: pickedLocation.longitude,
                 selectedTagIds,            
             });
+	    onQuestCreated?.();
+	    onClose();
 
-	    
 	    //adding multiple photos to one quest
 	    if (photos.length > 0) {
 		for (const photo of photos) {
@@ -205,7 +206,6 @@ function CreateQuest({ pickedLocation, onChooseLocation, onClose }) {
         } catch (error) {
             console.error(error.message);
         }
-        onClose();
     }
 
 

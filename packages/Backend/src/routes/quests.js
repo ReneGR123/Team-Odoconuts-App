@@ -34,7 +34,7 @@ router.post("/", requireAuth , async (req, res) => {
 		}); 
 	}
 
-	const { title, description, estTime, locationName, address, latitude, longitude, selectedTagIds , } = questData; 
+	const { title, description, estTime, slaps, locationName, address, latitude, longitude, selectedTagIds , } = questData; 
 
     const {data : territories, error : territoryError} = await supabase
     .from("territory")
@@ -102,6 +102,7 @@ router.post("/", requireAuth , async (req, res) => {
       title,
       description,
       estTime,
+      slaps,
       creatorID: req.user.id,
       locationID: location.id,
       primaryTagID: tagIds[0],
