@@ -1,6 +1,12 @@
 # Monorepo Structure and Architecture
 
-SLAP is a monorepo with two packages under `packages/`: a React frontend and an Express backend. The frontend never talks to the database directly for app data. Every data request goes through the backend's REST API (`/api/...`), and the backend is the only part of the system that uses the Supabase secret key.
+SLAP is a monorepo with two packages under `packages/`: a React frontend and an Express backend. Almost every data request goes through the backend's REST API (`/api/...`), and the backend is the only part of the system that holds the Supabase secret key.
+
+A few calls go from the browser straight to Supabase using the public publishable key:
+
+* Sign up, session storage, and log out (Supabase Auth), in `services/authService.js`
+* Loading the list of tags, in `services/tagService.js`
+* Uploading quest photos and profile pictures to Supabase Storage (`quest-images` and `profile-images` buckets), in `services/photoService.js`. The backend then saves the photo record.
 
 ```
 Browser (React + Vite)  ──HTTP /api/*──>  Express backend  ──>  Supabase (Postgres, Auth, Storage)
@@ -52,7 +58,7 @@ Team-Odoconuts-App/
 | Quest map | `homepage/QuestMap.jsx`, `homepage/RegionOverlay.jsx` | `questService.js`, `territoryService.js` | `/api/quests`, `/api/territories` |
 | Create, edit, report quests | `quest/CreateQuest.jsx`, `quest/EditQuest.jsx`, `quest/QuestDetails.jsx` | `questService.js`, `questDraft.js` | `/api/quests` |
 | Quest photos | `quest/QuestDetails.jsx` | `photoService.js` | `/api/quest-photos` |
-| Tags and categories | `quest/CreateQuest.jsx`, `quest/EditQuest.jsx`, `tags/tagCatalog.js` | `tagService.js` | `/api/categories` |
+| Tags and categories | `quest/CreateQuest.jsx`, `quest/EditQuest.jsx`, `tags/tagCatalog.js` | `tagService.js` | none (reads the `tags` table directly) |
 | Explore and search | `explore/ExplorePanel.jsx` | `questService.js` | `/api/quests` |
 | Favorites | `favorites/FavoritesPanel.jsx` | `favoriteService.js` | `/api/favorites` |
 | Planned quests | `quest/QuestDetails.jsx`, `userprofile/UserProfile.jsx` | `plannedService.js` | `/api/planned` |
