@@ -175,9 +175,11 @@ export function Leaderboard({ onClose }) {
                             >
                                 {renderRank(rank)}
                                 {renderAvatar(entry)}
-
                                 <span className="lb-name">
-                                    {entry.username}
+                                    {/* the username gets its own span so long names can end in "..." */}
+                                    <span className="lb-name-text" title={entry.username}>
+                                        {entry.username}
+                                    </span>
                                     {isYou && <span className="lb-you">You</span>}
                                 </span>
 

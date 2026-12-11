@@ -84,13 +84,12 @@
 }
 
 /* ---------- columns ---------- */
-
 .lb-columns {
   flex: 1;
   min-height: 0;
 
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
 }
 
@@ -99,6 +98,7 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
+  min-width: 0;
 
   padding: 16px 12px 12px;
   border-radius: 22px;
@@ -276,12 +276,17 @@
   gap: 6px;
 
   font-weight: 600;
+}
+
+.lb-name-text {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .lb-you {
+  flex-shrink: 0;
   padding: 1px 8px;
   border-radius: 999px;
 
