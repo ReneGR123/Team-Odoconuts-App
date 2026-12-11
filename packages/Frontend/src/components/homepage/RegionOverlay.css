@@ -1,13 +1,13 @@
 .region-overlay {
   position: fixed;
   top: 120px;
-  left: 110px; /* just right of the sidebar, same spot as the Friends panel */
-  bottom: 28px;
+  left: 105px; /* just right of the sidebar, same spot as the other panels */
   z-index: 900;
 
   box-sizing: border-box;
   width: 360px;
-  max-height: 628px;
+  /* same height as the sidebar, like the other panels */
+  height: 600px;
   display: flex;
   flex-direction: column;
   padding: 8px 20px 16px;

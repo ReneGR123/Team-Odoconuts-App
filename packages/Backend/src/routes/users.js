@@ -81,6 +81,7 @@ router.get("/:userID/profile", requireAuth, async (req, res) => {
                 title,
                 description,
                 estTime,
+		slaps,
                 location:locations (
                     name,
                     address),

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { Check, MapPin } from "lucide-react";
 
 import QuestMap from "./QuestMap.jsx";
 import TopBar from "./TopBar";
@@ -35,11 +36,13 @@ function HomePage() {
   const [searchedRegion, setSearchedRegion] = useState(null); 
   const [activeTagSlugs, setActiveTagSlugs] = useState([]);
   const [isFriendsOpen, setIsFriendsOpen] = useState(false);
+  // a quest clicked on a profile page, to open on the map
+  const [questToOpenID] = useState(location.state?.openQuestID ?? null);
 
   // clear the note from the profile once it's used, so going back or
   // refreshing doesn't start picking a spot again
   useEffect(() => {
-    if (location.state?.pickLocationFor) {
+    if (location.state?.pickLocationFor || location.state?.openQuestID) {
       navigate(location.pathname, { replace: true, state: null });
     }
   }, [location.state, location.pathname, navigate]);
@@ -68,6 +71,7 @@ function HomePage() {
 	      searchedRegion={searchedRegion}
         activeTagSlugs={activeTagSlugs}
 	      refreshKey={questRefreshKey}
+        openQuestID={questToOpenID}
       />
 
       <TopBar 
@@ -185,7 +189,8 @@ function HomePage() {
             }
           }}
         >
-          Confirm location
+          {pickedLocation ? <Check size={20} /> : <MapPin size={20} />}
+          {pickedLocation ? "Confirm location" : "Tap the map to pick a spot"}
         </button>
       )}
     </div>

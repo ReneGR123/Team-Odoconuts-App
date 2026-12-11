@@ -27,10 +27,12 @@ import RatedSlap from "../../assets/Hand-Rated.svg";
 // configure the map worker for vite
 setWorkerUrl(workerUrl);
 
-function QuestMap({isPickingLocation, pickedLocation, onPickLocation, activeTagSlugs, searchQuery, onSearchResults, searchedQuest, searchedRegion, refreshKey, }) {
+function QuestMap({isPickingLocation, pickedLocation, onPickLocation, activeTagSlugs, searchQuery, onSearchResults, searchedQuest, searchedRegion, refreshKey, openQuestID, }) {
 
         // lets us move the map from code (flyTo)
         const mapRef = useRef(null);
+        // the quest clicked on a profile, once it's been opened (so it only opens once)
+        const openedQuestIDRef = useRef(null);
         const [quests, setQuests] = useState([]);
         const [selectedQuest, setSelectedQuest] = useState(null);
         const [territories,setTerritories] = useState([]);
@@ -167,6 +169,23 @@ function QuestMap({isPickingLocation, pickedLocation, onPickLocation, activeTagS
                         try {
                                 const data = await getQuests();
                                 setQuests(data);
+
+                                // coming from a profile: open the quest that was clicked
+                                if (openQuestID && openedQuestIDRef.current !== openQuestID) {
+                                        const quest = data.find((q) => String(q.id) === String(openQuestID));
+
+                                        if (quest) {
+                                                openedQuestIDRef.current = openQuestID;
+                                                setSelectedQuest(quest);
+                                                mapRef.current?.flyTo({
+                                                        center: [quest.location.longitude, quest.location.latitude],
+                                                        zoom: 16,
+                                                        duration: 1500,
+                                                        // aim a bit below the middle so the popup above the pin isn't under the search bar
+                                                        offset: [0, 180],
+                                                });
+                                        }
+                                }
                         } catch (error) {
                                 console.error("Could not load quests:", error.message);
                         }
@@ -193,7 +212,7 @@ function QuestMap({isPickingLocation, pickedLocation, onPickLocation, activeTagS
                 loadQuests();
 		loadFavorites();
 		loadPlannedQuests(); 
-        }, [refreshKey]);
+        }, [refreshKey, openQuestID]);
 
         useEffect(() => {
                 async function loadTerritories() {
@@ -361,36 +380,36 @@ function QuestMap({isPickingLocation, pickedLocation, onPickLocation, activeTagS
 							(questTag) => questTag.tag?.slug === tag.slug
 							)
 						);
+			const visualTag = 
+				selectedVisualTag ?? 
+				tagCatalog.find((tag) => tag.slug === quest.primaryTag?.slug); 
 
-					const visualTag =
-						selectedVisualTag ??
-						tagCatalog.find((tag) => tag.slug === quest.primaryTag?.slug);
+			const QuestIcon = visualTag?.Icon;
 
-					const QuestIcon = visualTag?.Icon;
 
-					return (
-						<Marker
-						key={quest.id}
-						longitude={quest.location.longitude}
-						latitude={quest.location.latitude}
-						onClick={(event) => {
-							event.originalEvent.stopPropagation();
+			return ( 
+				<Marker
+				  key={quest.id}
+				  longitude={quest.location.longitude}
+				  latitude={quest.location.latitude}
+				  onClick={(event) => {
+					  event.originalEvent.stopPropagation(); 
 
-							setSelectedQuest((currentQuest) =>
-							currentQuest?.id === quest.id ? null : quest
-							);
-						}}
-						>
-						<button
-							type="button"
-							className="quest-marker"
-							style={{ "--marker-color": visualTag?.color ?? "#555" }}
-						>
-							{QuestIcon ? <QuestIcon size={22} /> : "!"}
-						</button>
-						</Marker>
-					);
-				})}
+					  setSelectedQuest((currentQuest) => 
+						  currentQuest?.id === quest.id ? null : quest 
+					  ); 
+				  }}
+				>
+				  <button
+				    type="button"
+				    className="quest-marker"
+				    style={{ color: visualTag?.color }}
+				  >
+				    {QuestIcon ? <QuestIcon size={22} /> : "⚔"}
+				  </button>
+				</Marker>
+			);
+		})}
                 <Source id="territories" type="geojson" data={territoryGeoJSON}>
                         {/* each territory is shaded with its own color from territoryColors.js */}
                         <Layer id="territory-fill" type="fill" paint={{ "fill-color": ["get", "color"], "fill-opacity": 0.2 }} />

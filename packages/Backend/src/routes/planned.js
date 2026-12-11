@@ -10,7 +10,7 @@ router.get("/", requireAuth, async (req, res) => {
   const { data, error } = await supabase
     .from("questPlanned")
     .select(
-      `questID, quest:quests (id, title, description, estTime, location:locations (name, address), photos:questPhotos (id, storagePath))`,
+      `questID, quest:quests (id, title, description, estTime, slaps, location:locations (name, address), photos:questPhotos (id, storagePath))`,
     )
     .eq("userID", req.user.id);
 

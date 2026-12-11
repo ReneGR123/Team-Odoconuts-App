@@ -1,150 +1,551 @@
-STUDENT PROJECT TEMPLATE (SRS)
-(INSTRUCTION FOR STUDENTS: THIS DOCUMENT SERVES AS THE FORMAL 'CONTRACT' FOR YOUR TEAM PROJECT. 
-IT MUST BE MAINTAINED IN YOUR GITHUB REPOSITORY.)
+SLAP: SAN LUIS ADVENTURE PROJECT
 
-[INSERT PROJECT NAME HERE]
-
-SOFTWARE REQUIREMENTS SPECIFICATION
+SOFTWARE REQUIREMENTS SPECIFICATION (SRS)
+COURSE:     CSC 3100 Software Engineering
 INSTRUCTOR: LARA NICHOLS-BROWN
-TERM: [SPRING 2026]
-SECTION: [11]
+TERM:       FALL 2026
+SECTION:    11
+TEAM:       TEAM ODOCONUTS
 
 THE ENGINEERING TEAM:
-1. STUDENT A: [Julissa Bastidas] — [Project Manager]
-2. STUDENT B: [Rene Gutierrez-Rodriguez] — [Scrum Master]
-3. STUDENT C: [Hailey Ngo] —  [Lead Developer]
-4. STUDENT D: [Rebecca Gee] — [Tester]
+1. Julissa Bastidas ............ Project Manager
+2. Rene Gutierrez-Rodriguez .... Scrum Master
+3. Hailey Ngo .................. Lead Developer
+4. Rebecca Gee ................. Tester
 
 PROJECT ASSETS:
-* GITHUB: [https://github.com/ReneGR123/Team-Odoconuts-App]
-* DEPLOYMENT: [LINK TO LIVE SITE]
+* GITHUB:        https://github.com/ReneGR123/Team-Odoconuts-App
+* DEPLOYMENT:    https://slap-frontend-alpha.vercel.app/
+* UI PROTOTYPE:  https://www.figma.com/design/rh0dOiUEwH0b8OYNvCaVwS/TE3--UML-Class-Diagram-and-UI-Storyboards?node-id=0-1
+* ARCHITECTURE:  docs/architecture.md (in the repository)
+* UML DIAGRAM:   docs/class-diagram.md and "ODOCONUTS TE4.pdf" (in the repository)
 
-DOCUMENT HISTORY: 
-LAST DATE CHANGED:   |   WHO:                       |   WHAT WAS CHANGED:
-———————————————————————————————————————————————————————————————————————————————
-9/18/26 12:10am      |   Rene Gutierrez-Rodriguez   |   Created Directories 
-———————————————————————————————————————————————————————————————————————————————               
-                     |                              |
-———————————————————————————————————————————————————————————————————————————————
-                     |                              |
-———————————————————————————————————————————————————————————————————————————————
-                     |                              |  
+DOCUMENT HISTORY:
+LAST DATE CHANGED    |   WHO                        |   WHAT WAS CHANGED
+-------------------------------------------------------------------------------
+9/18/26 12:10am      |   Rene Gutierrez-Rodriguez   |   Created directories
+-------------------------------------------------------------------------------
+10/6/26              |   Hailey Ngo                 |   Added user stories
+-------------------------------------------------------------------------------
+12/11/26             |   Rene Gutierrez-Rodriguez   |   Filled in all sections
+                     |                              |   for final submission
+-------------------------------------------------------------------------------
 
 
-
-
-
-[PROJECT TITLE]
-SOFTWARE REQUIREMENTS SPECIFICATION (SRS)
-COURSE: [CSC3100-Software Engineering]
-DATE: [9/18/26]
 
 TABLE OF CONTENTS
-1. INTRODUCTION ...................................................................................... [PAGE #]
+1. INTRODUCTION
       o 1.1 PROJECT PURPOSE
       o 1.2 INTENDED AUDIENCE
       o 1.3 PROJECT SCOPE
-2. USER STOREIES ..................................................................................... [PAGE #]
-      o 2.1 USER FEATURES (THE "SHALL" STATEMENTS)
+2. USER STORIES
+      o 2.1 USER FEATURES
       o 2.2 ADMIN FEATURES
-3. FUNCTIONAL REQUIREMENTS....................................................... [PAGE #]
-4. NON-FUNCTIONAL REQUIREMENTS ............................................ [PAGE #]
+3. FUNCTIONAL REQUIREMENTS
+4. NON-FUNCTIONAL REQUIREMENTS
       o 4.1 DATA INTEGRITY & SECURITY
       o 4.2 PERFORMANCE & USABILITY
-5. SYSTEM ARCHITECTURE ................................................................ [PAGE #]
-      o 5.1 REST API ENDPOINTS
-      o 5.2 DATABASE SCHEMA (MYSQL)
-6. USER INTERFACE (UI) ...................................................................... [PAGE #]
-      o 6.1 WIREFRAMES / MOCKUPS
-7. DATA REQUIREMENTS ..................................................................... [PAGE #]
-      o 7.1 LIST OF PERSISTENT DATA
-8. TRACEABILITY MATRIX ................................................................. [PAGE #]
-9. APPENDICES ....................................................................................... [PAGE #]
-
-
-
-
-
-1. INTRODUCTION
-      * PROBLEM STATEMENT: WHAT SPECIFIC PROBLEM ARE YOU SOLVING?
-      * TARGET AUDIENCE: WHO ARE THE STAKEHOLDERS?
-      * SCOPE: WHAT IS THE SCOPE OF THIS PROJECT?
-2. USER STORIES
-USER STORIES FOLLOW THE FORMAT: "AS A [TYPE OF USER], I WANT TO [ACTION] SO THAT [VALUE/BENEFIT]."...
-      * US-01: AUTHENTICATION
-      * US-02: STORE WORKOUT_LOG.
-      * US-03: SEARCH HISTORY
-
-ID             |  REQUIREMENT                |  PRIORITY
-————————————————————————————————————————————————————————————————————
-US-01          |  As a user, I want to       |  2
-               |  authenticate via username  |
-               |  and password.              |
-—————————————————————————————————————————————————————————————————————
-US-02          |  As a user, I want to       |  1
-               |  store workout information  |
-——————————————————————————————————————————————————————————————————————
-US-03          |  As a user, I want to search|  3
-               |  workout history            |
-——————————————————————————————————————————————————————————————————————
-US-04          |  As a user, I want to add   |  4
-               |  new workout types.         |   
-——————————————————————————————————————————————————————————————————————
-
-3. FUNCTIONAL REQUIREMENTS
-      THE SYSTEM SHALL...
-ID
-REQUIREMENT
-PRIORITY
-FR-01
-The system will authenticate users via username and password.
-2
-FR-02
-Allow users to store workout information
-1
-US-03
-Allow users to search their workout history
-3
-US-04
-Allow users to add new workout types.
-4
-
-4. NON-FUNCTIONAL REQUIREMENTS
-      * INTEGRITY: HANDLING ERRORS AND BAD DATA
-      * SECURITY: IMPLEMENT BCRYPT FOR PASSWORD HASHING AND ENVIRONMENT VARIABLES FOR DB CREDENTIALS.
-      * USABILITY: 
 5. SYSTEM ARCHITECTURE
-      * REST ENDPOINTS: (LIST METHOD | URL | DESCRIPTION)
-      * LIST YOUR PLANNED ENDPOINTS BASED ON YOUR REST SLIDE:
-            o GET /API/RESOURCES � FETCHES COLLECTION.
-            o POST /API/RESOURCES � CREATES A NEW RESOURCE.
-      * UML: (ATTACH A DIAGRAM) 
-
-
-5. USER INTERFACE (UI) 
-      a. 5.1 WIREFRAMES / MOCKUPS
-6. DATA REQUIREMENTS
-7. TRACEABILITY MATRIX 
-
-ID
-REQUIREMENT
-LINE OF CODE
-US-01
-The system will authenticate users via username and password.
-152
-US-02
-Allow users to store workout information
-256
-US-03
-Allow users to search their workout history
-46
-US-04
-Allow users to add new workout types.
-45
-
-8. AI USAGE & DISCLOSURE (MANDATORY)
-      * MODEL(S) USED: [E.G., CLAUDE 3.5, GPT-4O]
-      * PROMPTS USED DURING CODING: 
+      o 5.1 REST API ENDPOINTS
+      o 5.2 DATABASE SCHEMA (SUPABASE POSTGRES)
+      o 5.3 UML
+6. USER INTERFACE (UI)
+      o 6.1 WIREFRAMES / MOCKUPS
+7. DATA REQUIREMENTS
+      o 7.1 LIST OF PERSISTENT DATA
+8. TRACEABILITY MATRIX
+9. AI USAGE & DISCLOSURE
+10. APPENDICES
 
 
 
+===============================================================================
+1. INTRODUCTION
+===============================================================================
+
+PROJECT DESCRIPTION
+SLAP is a social web app that turns San Luis Obispo into a map of sidequests.
+Users post small adventures around town (a hike, a hidden mural, a taco spot
+worth the trip), pin them to an interactive map, and other users browse,
+favorite, plan, and complete them. Quests are grouped into preset territories
+around SLO, completions earn time toward a community leaderboard, and users can
+find friends ("fellow questers") to see what they have been up to. Signed in
+users can create, edit, and report quests, and a quest that collects three
+reports is removed automatically. The goal is to give students and residents a
+fun, low effort reason to get out and explore the city.
+
+1.1 PROJECT PURPOSE (PROBLEM STATEMENT)
+Students and residents of San Luis Obispo often fall into the same routine and
+miss what the area has to offer. Local recommendations are scattered across
+group chats, social media, and word of mouth, and none of them make exploring
+feel like a game. SLAP collects these small local adventures in one place, on a
+map, and rewards people for actually going out and doing them.
+
+1.2 INTENDED AUDIENCE (STAKEHOLDERS)
+* Cal Poly students looking for things to do around SLO
+* San Luis Obispo residents and visitors
+* Local quest creators who want to share their favorite spots
+* The course instructor and Team Odoconuts as developers and maintainers
+
+1.3 PROJECT SCOPE
+In scope:
+* Account sign up, log in, and log out
+* An interactive map of SLO showing quests and preset territories
+* Creating, editing, deleting, and reporting quests (with tags, a location,
+  an estimated time, a 1 to 5 "slaps" rating, and photos)
+* Favoriting, planning, and completing quests
+* Searching quests and locations, and an Explore panel of recent quests
+* User profiles with a profile picture and the user's quests
+* Friends: user search, friend requests, and a list of fellow questers
+* Leaderboards for quests completed, quests created, and hours quested
+
+Out of scope:
+* Native mobile apps (SLAP is a browser web app)
+* Locations outside the San Luis Obispo area
+* User created territories (territories are preset by the team)
+* Direct messaging between users
+* An admin dashboard (moderation is handled by community reports)
+
+
+
+===============================================================================
+2. USER STORIES
+===============================================================================
+Format: "As a [type of user], I want to [action] so that [value/benefit]."
+Priority: 1 = highest.
+
+2.1 USER FEATURES
+
+ID     | USER STORY                                                  | PRIORITY
+-------------------------------------------------------------------------------
+US-01  | As a new user, I want to create an account so that I can    |   1
+       | post and track quests.                                      |
+-------------------------------------------------------------------------------
+US-02  | As a returning user, I want to log in and log out so that   |   1
+       | my quests and progress stay tied to my account.             |
+-------------------------------------------------------------------------------
+US-03  | As a user, I want to see quests on a map of SLO so that I   |   1
+       | can find adventures near me.                                |
+-------------------------------------------------------------------------------
+US-04  | As a user, I want to create a quest with a location, tags,  |   1
+       | an estimated time, a slaps rating, and photos so that       |
+       | others can try it.                                          |
+-------------------------------------------------------------------------------
+US-05  | As a quest creator, I want to edit or delete my own quests  |   2
+       | so that my quests stay accurate.                            |
+-------------------------------------------------------------------------------
+US-06  | As a user, I want to mark a quest as completed so that my   |   1
+       | progress counts toward the leaderboard.                     |
+-------------------------------------------------------------------------------
+US-07  | As a user, I want to favorite quests so that I can find     |   2
+       | them again later.                                           |
+-------------------------------------------------------------------------------
+US-08  | As a user, I want to add quests to a planned list so that I |   3
+       | can decide what to do next.                                 |
+-------------------------------------------------------------------------------
+US-09  | As a user, I want to search for quests and places so that I |   2
+       | can quickly find something specific.                        |
+-------------------------------------------------------------------------------
+US-10  | As a user, I want to see quests grouped into territories    |   2
+       | around SLO so that I can explore one area at a time.        |
+-------------------------------------------------------------------------------
+US-11  | As a user, I want to browse recently posted quests so that  |   3
+       | I can discover new adventures.                              |
+-------------------------------------------------------------------------------
+US-12  | As a user, I want to view leaderboards for quests           |   2
+       | completed, quests created, and hours quested so that I can  |
+       | compare my progress with others.                            |
+-------------------------------------------------------------------------------
+US-13  | As a user, I want to search for other users and add them as |   3
+       | friends so that I can follow fellow questers.               |
+-------------------------------------------------------------------------------
+US-14  | As a user, I want a profile with a profile picture and my   |   3
+       | quests so that others can see what I have done.             |
+-------------------------------------------------------------------------------
+US-15  | As a user, I want to report an inappropriate quest so that  |   2
+       | the community stays safe.                                   |
+-------------------------------------------------------------------------------
+
+2.2 ADMIN FEATURES
+SLAP has no separate admin role. Moderation is handled by the community:
+
+ID     | USER STORY                                                  | PRIORITY
+-------------------------------------------------------------------------------
+US-16  | As the SLAP team, we want a quest to be removed             |   2
+       | automatically after three different users report it so     |
+       | that harmful content is taken down without manual review.   |
+-------------------------------------------------------------------------------
+US-17  | As the SLAP team, we want territories to be preset by us so |   3
+       | that the map regions stay consistent.                       |
+-------------------------------------------------------------------------------
+
+
+
+===============================================================================
+3. FUNCTIONAL REQUIREMENTS
+===============================================================================
+THE SYSTEM SHALL...
+
+ID     | REQUIREMENT                                                 | PRIORITY
+-------------------------------------------------------------------------------
+FR-01  | Allow a new user to sign up with an email, password, and    |   1
+       | username.                                                   |
+-------------------------------------------------------------------------------
+FR-02  | Authenticate an existing user by email and password and     |   1
+       | return a session token; allow the user to log out.          |
+-------------------------------------------------------------------------------
+FR-03  | Reject any request that creates, changes, or deletes data   |   1
+       | unless it carries a valid session token (HTTP 401).         |
+-------------------------------------------------------------------------------
+FR-04  | Display all quests as pins on an interactive map of SLO.    |   1
+-------------------------------------------------------------------------------
+FR-05  | Allow a signed in user to create a quest. A quest requires  |   1
+       | a non empty title, an estimated time greater than zero, at  |
+       | least one valid tag, a 1 to 5 slaps rating, and a location. |
+-------------------------------------------------------------------------------
+FR-06  | Automatically assign a new quest to the territory whose     |   2
+       | boundary contains the quest's location.                     |
+-------------------------------------------------------------------------------
+FR-07  | Automatically mark a quest as completed for its creator     |   3
+       | when it is created.                                         |
+-------------------------------------------------------------------------------
+FR-08  | Allow a quest's creator (and only its creator) to edit or   |   2
+       | delete it. Deleting a quest also removes its photos, tags,  |
+       | completions, favorites, and planned entries.                |
+-------------------------------------------------------------------------------
+FR-09  | Allow signed in users to upload photos to a quest.          |   2
+-------------------------------------------------------------------------------
+FR-10  | Allow a signed in user to complete a quest once.            |   1
+-------------------------------------------------------------------------------
+FR-11  | Allow a signed in user to add and remove favorite quests.   |   2
+-------------------------------------------------------------------------------
+FR-12  | Allow a signed in user to add and remove planned quests.    |   3
+-------------------------------------------------------------------------------
+FR-13  | Let users search for quests and locations on the home page. |   2
+-------------------------------------------------------------------------------
+FR-14  | Show the preset territories as regions on the map.          |   2
+-------------------------------------------------------------------------------
+FR-15  | Show the 20 most recently created quests in an Explore      |   3
+       | panel.                                                      |
+-------------------------------------------------------------------------------
+FR-16  | Show leaderboards ranking users by quests completed, quests |   2
+       | created, and total hours quested (sum of estimated times of |
+       | completed quests).                                          |
+-------------------------------------------------------------------------------
+FR-17  | Let a signed in user search users by username, send friend  |   3
+       | requests, accept requests, and remove friends.              |
+-------------------------------------------------------------------------------
+FR-18  | Show a user profile with the user's quests and let users    |   3
+       | upload a profile picture.                                   |
+-------------------------------------------------------------------------------
+FR-19  | Let a signed in user report another user's quest once. A    |   2
+       | user cannot report their own quest. When a quest reaches 3  |
+       | reports, delete it and everything attached to it.           |
+-------------------------------------------------------------------------------
+
+
+
+===============================================================================
+4. NON-FUNCTIONAL REQUIREMENTS
+===============================================================================
+
+4.1 DATA INTEGRITY & SECURITY
+* AUTHENTICATION: Users sign in with an email and password through Supabase
+  Auth. Passwords are hashed by Supabase (bcrypt) and never stored or handled
+  in plain text by SLAP.
+* ACCESS CONTROL: Protected endpoints use the requireAuth middleware, which
+  checks the Bearer token on every request against Supabase and returns 401 if
+  it is missing or invalid. Edit and delete only work on the user's own quests.
+* SECRETS: All API keys and database credentials live in .env files and in
+  GitHub Actions secrets. None are committed to the repository (.env is in
+  .gitignore). The Supabase secret key is only used by the backend; the
+  browser only gets the public publishable key.
+* INPUT VALIDATION: The backend validates quest data before saving (non empty
+  title, estimated time greater than zero, at least one tag, tags must exist).
+  Bad input returns HTTP 400 with a clear error message.
+* NO DUPLICATES: Unique database constraints prevent a user from completing,
+  favoriting, or reporting the same quest twice, or sending duplicate friend
+  requests (HTTP 409).
+* CONSISTENCY: If creating a quest fails partway, the backend undoes the
+  earlier steps so no orphaned locations or quests are left behind. Deleting a
+  quest removes all of its related rows first.
+* SAFE SEARCH: User search escapes special characters before querying.
+
+4.2 PERFORMANCE & USABILITY
+* USABILITY: The app should be fun and simple to use. The map is the home
+  screen, and the main actions (create, favorite, plan, complete) are one or
+  two clicks from a quest.
+* PERFORMANCE: Map and quest data should load within a few seconds on a normal
+  connection. The Explore panel is limited to the 20 newest quests.
+* SCALABILITY: The design should support any resident of San Luis Obispo
+  using the app without issues (hosted on Vercel and Supabase).
+* COMPATIBILITY: Works in current desktop and mobile web browsers.
+* MAINTAINABILITY: Code is linted with ESLint, formatted with Prettier, and
+  every push and pull request runs lint, build, and tests in GitHub Actions.
+
+
+
+===============================================================================
+5. SYSTEM ARCHITECTURE
+===============================================================================
+SLAP is a monorepo with two packages:
+* packages/Frontend: React 19 + Vite single page app (React Router, MapLibre
+  GL via react-map-gl, Lucide React icons). Hosted on Vercel.
+* packages/Backend: Node.js + Express 5 REST API.
+* Supabase: Postgres database, authentication, and file storage.
+
+The frontend sends almost every data request to the Express backend, which is
+the only part of the system that holds the Supabase secret key. The frontend
+talks to Supabase directly only for sign up and session handling, loading the
+tag list, and uploading images to Supabase Storage.
+
+Full details: docs/architecture.md in the repository.
+
+5.1 REST API ENDPOINTS
+(Auth = requires a valid Bearer token)
+
+METHOD | URL                                   | AUTH | DESCRIPTION
+-------------------------------------------------------------------------------
+POST   | /api/auth/login                       |  no  | Log in with email and
+       |                                       |      | password, returns session
+GET    | /api/health                           |  no  | Server health check
+GET    | /api/health/supabase                  |  no  | Database connection check
+-------------------------------------------------------------------------------
+GET    | /api/quests                           |  no  | All quests with location,
+       |                                       |      | territory, tags, photos
+GET    | /api/quests/recent                    |  no  | 20 newest quests
+GET    | /api/quests/mine                      | yes  | Quests I created
+GET    | /api/quests/:questID                  |  no  | One quest
+POST   | /api/quests                           | yes  | Create a quest
+PATCH  | /api/quests/:questID                  | yes  | Edit my quest
+DELETE | /api/quests/:questID                  | yes  | Delete my quest
+POST   | /api/quests/:questID/report           | yes  | Report a quest
+-------------------------------------------------------------------------------
+POST   | /api/quest-photos                     | yes  | Save an uploaded photo
+DELETE | /api/quest-photos/:photoID            | yes  | Delete a photo
+-------------------------------------------------------------------------------
+GET    | /api/quest-complete                   | yes  | My completed quests
+POST   | /api/quest-complete/:questID          | yes  | Complete a quest
+-------------------------------------------------------------------------------
+GET    | /api/favorites                        | yes  | My favorite quests
+POST   | /api/favorites/:questID               | yes  | Favorite a quest
+DELETE | /api/favorites/:questID               | yes  | Unfavorite a quest
+-------------------------------------------------------------------------------
+GET    | /api/planned                          | yes  | My planned quests
+POST   | /api/planned/:questID                 | yes  | Plan a quest
+DELETE | /api/planned/:questID                 | yes  | Remove a planned quest
+-------------------------------------------------------------------------------
+GET    | /api/territories                      |  no  | All territories
+GET    | /api/categories                       |  no  | All categories
+POST   | /api/categories                       |  no  | Add a category
+-------------------------------------------------------------------------------
+GET    | /api/leaderboard/quests-completed     | yes  | Rank by quests completed
+GET    | /api/leaderboard/quests-created       | yes  | Rank by quests created
+GET    | /api/leaderboard/hours-completed      | yes  | Rank by hours quested
+-------------------------------------------------------------------------------
+GET    | /api/users/me                         | yes  | My user record
+GET    | /api/users/search?q=                  | yes  | Search users by username
+GET    | /api/users/:userID/profile            | yes  | A user's public profile
+PATCH  | /api/users/profile-picture            | yes  | Update my profile picture
+-------------------------------------------------------------------------------
+GET    | /api/friends                          | yes  | My friends and requests
+POST   | /api/friends/:friendID                | yes  | Send a friend request
+PATCH  | /api/friends/:friendID/accept         | yes  | Accept a friend request
+DELETE | /api/friends/:friendID                | yes  | Remove a friend
+-------------------------------------------------------------------------------
+
+5.2 DATABASE SCHEMA (SUPABASE POSTGRES)
+User accounts and password hashes are stored by Supabase Auth. App data is in
+the tables below (main columns used by the app).
+
+TABLE           | COLUMNS
+-------------------------------------------------------------------------------
+users           | id (PK, matches Supabase Auth user), username, profile_pic
+quests          | id (PK), title, description, estTime (minutes), slaps (1-5),
+                | creatorID (FK users), locationID (FK locations),
+                | primaryTagID (FK tags), territoryID (FK territory),
+                | created_at
+locations       | id (PK), name, address, latitude, longitude
+territory       | id (PK), name, boundary (GeoJSON polygon)
+tags            | id (PK), slug, label, category
+questTags       | questID (FK quests), tagID (FK tags)
+questPhotos     | id (PK), questID (FK quests), userID (FK users), storagePath
+questComplete   | userID (FK users), questID (FK quests), unique per pair
+questFavorites  | userID (FK users), questID (FK quests), unique per pair
+questPlanned    | userID (FK users), questID (FK quests), unique per pair
+questReports    | id (PK), questID (FK quests), reporterID (FK users),
+                | unique per pair
+friends         | userID (FK users, sender), friendID (FK users, receiver),
+                | status ("pending" or "accepted")
+categories      | id (PK), name
+-------------------------------------------------------------------------------
+Storage buckets: quest-images (quest photos), profile-images (profile pictures)
+
+5.3 UML
+The UML class diagram is in the repository: docs/class-diagram.md and
+"ODOCONUTS TE4.pdf" (last updated 10/16/2026). Source:
+https://www.figma.com/design/rh0dOiUEwH0b8OYNvCaVwS/TE3--UML-Class-Diagram-and-UI-Storyboards?node-id=0-1
+
+
+
+===============================================================================
+6. USER INTERFACE (UI)
+===============================================================================
+
+6.1 WIREFRAMES / MOCKUPS
+The UI prototype and storyboards (TE3) are in Figma, last updated 10/06/2026:
+https://www.figma.com/design/rh0dOiUEwH0b8OYNvCaVwS/TE3--UML-Class-Diagram-and-UI-Storyboards?node-id=0-1
+
+Main screens in the app:
+* Log in and Sign up (with a carousel of app previews)
+* Home page: top bar with search, side bar, and the quest map with territory
+  regions and quest pins
+* Quest details popup: photos, tags, slaps rating, and buttons to complete,
+  favorite, plan, edit, or report
+* Create quest and edit quest forms
+* Explore panel (recent quests)
+* Favorites panel
+* Leaderboard
+* Friends tab (search users, requests, fellow questers)
+* User profile
+
+
+
+===============================================================================
+7. DATA REQUIREMENTS
+===============================================================================
+
+7.1 LIST OF PERSISTENT DATA
+* User accounts: email and hashed password (Supabase Auth), username, profile
+  picture
+* Quests: title, description, estimated time, slaps rating, creator, tags,
+  territory, date created
+* Locations: place name, address, latitude, longitude
+* Territories: name and map boundary (preset by the team)
+* Tags and categories
+* Quest photos and profile pictures (Supabase Storage)
+* Per user lists: completed quests, favorite quests, planned quests
+* Quest reports (who reported which quest)
+* Friendships and friend requests (with status)
+
+Data that is NOT stored in the repository: API keys, database credentials, and
+user passwords. These are kept in environment variables and Supabase.
+
+
+
+===============================================================================
+8. TRACEABILITY MATRIX
+===============================================================================
+File paths are relative to packages/. Line numbers point to where each
+requirement starts.
+
+ID     | REQUIREMENT                | CODE (FILE:LINE)          | TEST
+-------------------------------------------------------------------------------
+FR-01  | Sign up                    | Frontend/src/services/    |
+       |                            |   authService.js:5        |
+-------------------------------------------------------------------------------
+FR-02  | Log in / log out           | Backend/src/routes/       |
+       |                            |   auth.js:8               |
+       |                            | Frontend/src/services/    |
+       |                            |   authService.js:20       |
+-------------------------------------------------------------------------------
+FR-03  | Protected endpoints        | Backend/src/middleware/   | system.test.js
+       |                            |   requireAuth.js:3        |   (401 checks)
+-------------------------------------------------------------------------------
+FR-04  | Quest map                  | Backend/src/routes/       | system.test.js
+       |                            |   quests.js:13            |
+       |                            | Frontend/src/components/  |
+       |                            |   homepage/QuestMap.jsx   |
+-------------------------------------------------------------------------------
+FR-05  | Create quest + validation  | Backend/src/routes/       | questValid.test.js
+       |                            |   quests.js:53            | CreateQuest.test.jsx
+       |                            | Backend/src/utils/        |
+       |                            |   questValidation.js:1    |
+-------------------------------------------------------------------------------
+FR-06  | Assign territory           | Backend/src/routes/       | territory.test.js
+       |                            |   quests.js:66            |
+       |                            | Backend/src/utils/        |
+       |                            |   territory.js            |
+-------------------------------------------------------------------------------
+FR-07  | Creator auto completes     | Backend/src/routes/       |
+       |                            |   quests.js:168           |
+-------------------------------------------------------------------------------
+FR-08  | Edit / delete own quest    | Backend/src/routes/       |
+       |                            |   quests.js:228, 353      |
+       |                            | Backend/src/utils/        |
+       |                            |   deleteQuest.js:11       |
+-------------------------------------------------------------------------------
+FR-09  | Quest photos               | Backend/src/routes/       |
+       |                            |   questPhotos.js:7        |
+       |                            | Frontend/src/services/    |
+       |                            |   photoService.js:9       |
+-------------------------------------------------------------------------------
+FR-10  | Complete a quest           | Backend/src/routes/       |
+       |                            |   questComplete.js:34     |
+-------------------------------------------------------------------------------
+FR-11  | Favorites                  | Backend/src/routes/       | system.test.js
+       |                            |   favorites.js:9, 26, 48  |   (401 check)
+-------------------------------------------------------------------------------
+FR-12  | Planned quests             | Backend/src/routes/       |
+       |                            |   planned.js:9, 27, 49    |
+-------------------------------------------------------------------------------
+FR-13  | Search quests / locations  | Frontend/src/components/  | search.test.jsx
+       |                            |   homepage/HomePage.jsx:29|
+-------------------------------------------------------------------------------
+FR-14  | Territory regions on map   | Backend/src/routes/       |
+       |                            |   territories.js:9        |
+       |                            | Frontend/src/components/  |
+       |                            |   homepage/RegionOverlay  |
+-------------------------------------------------------------------------------
+FR-15  | Explore recent quests      | Backend/src/routes/       |
+       |                            |   quests.js:27            |
+       |                            | Frontend/src/components/  |
+       |                            |   explore/ExplorePanel.jsx|
+-------------------------------------------------------------------------------
+FR-16  | Leaderboards               | Backend/src/routes/       |
+       |                            |   leaderboard.js:13, 68,  |
+       |                            |   121                     |
+-------------------------------------------------------------------------------
+FR-17  | Friends and user search    | Backend/src/routes/       |
+       |                            |   friends.js:20, 77, 134, |
+       |                            |   167; users.js:22        |
+-------------------------------------------------------------------------------
+FR-18  | Profiles and pictures      | Backend/src/routes/       |
+       |                            |   users.js:54, 112        |
+-------------------------------------------------------------------------------
+FR-19  | Report quest (3 = delete)  | Backend/src/routes/       |
+       |                            |   quests.js:389, 391      |
+-------------------------------------------------------------------------------
+
+USER STORY TO REQUIREMENT MAP:
+US-01: FR-01     US-02: FR-02, FR-03   US-03: FR-04      US-04: FR-05, FR-09
+US-05: FR-08     US-06: FR-07, FR-10   US-07: FR-11      US-08: FR-12
+US-09: FR-13     US-10: FR-06, FR-14   US-11: FR-15      US-12: FR-16
+US-13: FR-17     US-14: FR-18          US-15: FR-19      US-16: FR-19
+US-17: FR-14
+
+
+
+===============================================================================
+9. AI USAGE & DISCLOSURE (MANDATORY)
+===============================================================================
+* MODEL(S) USED: Claude (Anthropic) and ChatGPT (OpenAI)
+* Claude was also used on 12/11/26 to help draft the README, the docs folder
+  pages, and this SRD from the existing code. The team reviewed the content.
+* PROMPTS USED DURING CODING: The team mainly used AI for:
+  o Syntax fixes (correcting JavaScript, React, and Express syntax errors)
+  o Clarification of concepts (how a library, framework feature, or
+    programming idea works)
+  o Debugging (finding the cause of errors and failing behavior)
+
+
+
+===============================================================================
+10. APPENDICES
+===============================================================================
+* README.md: project overview and development setup instructions
+* CONTRIBUTING.md: coding guidelines
+* docs/architecture.md: monorepo structure and module to package mapping
+* docs/class-diagram.md: UML class diagram page
+* TE6README.md: authentication and access control notes (TE6)
+* .github/workflows/ci.yml: CI pipeline (lint, build, test)

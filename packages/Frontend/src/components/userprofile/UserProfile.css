@@ -65,18 +65,26 @@
 .profile-header {
   display: flex;
   align-items: center;
-  gap: 40px;
+  gap: 48px;
 
-  padding-top: 65px;
+  /* a bit more room on top so the ring doesn't crowd the Back button */
+  padding-top: 80px;
   margin-left: 28px;
 }
 
+/* round picture with a purple ring around it */
 .profile-picture {
   width: 165px;
   height: 165px;
 
   border-radius: 50%;
-  background-color: #d9d9d9;
+  /* soft purple when there's no photo yet */
+  background-color: color-mix(in srgb, var(--accent) 12%, white);
+  color: var(--accent);
+  font-weight: 600;
+
+  /* white gap, then the purple ring */
+  box-shadow: 0 0 0 5px white, 0 0 0 9px var(--accent);
 
   flex-shrink: 0;
   overflow: hidden; 
@@ -85,28 +93,13 @@
   display: flex; 
   align-items: center; 
   justify-content: center; 
+
+  transition: transform 0.2s ease;
 }
 
-.profile-picture-image {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 50%;
-}
-.profile-picture {
-  width: 165px;
-  height: 165px;
-
-  border-radius: 50%;
-  background-color: #d9d9d9;
-
-  flex-shrink: 0;
-  overflow: hidden; 
-  cursor: pointer;
-
-  display: flex; 
-  align-items: center; 
-  justify-content: center; 
+/* your own picture grows a tiny bit on hover, since you can click it to change it */
+label.profile-picture:hover {
+  transform: scale(1.03);
 }
 
 .profile-picture-image {
@@ -121,92 +114,107 @@
   cursor: default;
   font-size: 56px;
   font-weight: 600;
-  color: #555;
 }
 
 /* Username */
 .profile-info h1 {
-  margin: 0 0 20px 0;
+  margin: 0 0 18px 0;
 
   font-size: 52px;
   font-weight: 800;
 }
 
 
-/* Profile statistics */
+/* Profile statistics: big purple number, small grey label under it */
 .profile-stats {
   display: flex;
-  gap: 55px;
+  gap: 48px;
 }
 
 .profile-stats div {
   text-align: center;
 }
 
-.profile-stats p {
-  margin: 0;
-
-  font-size: 14px;
-  font-weight: 700;
-}
-
 .profile-stats strong {
   display: block;
 
-  margin-top: 2px;
-
   font-size: 34px;
+  font-weight: 800;
   line-height: 1;
+  color: var(--accent);
+}
+
+.profile-stats p {
+  margin: 6px 0 0;
+
+  font-size: 13px;
+  font-weight: 600;
+  color: #808080;
 }
 
 
-/* Quest navigation bar */
+/* Quest navigation bar: icon tabs like Instagram */
 .profile-tabs {
   display: flex;
-  align-items: center;
-  gap: 16px;
 
-  margin: 35px 25px 0 25px;
-  padding: 14px 18px;
+  max-width: calc(300px * 4 + 16px * 3);
+  margin: 40px 55px 0 55px;
 
-  background-color: #d9d9d9;
-  border-radius: 8px;
+  /* thin line across, the open tab's purple line sits on top of it */
+  border-bottom: 1px solid #e5e5e5;
 }
-
 
 /* Individual quest tab */
 .profile-tab {
+  position: relative;
+  flex: 1;
+
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
 
-  height: 46px;
-  padding: 0 16px;
+  height: 52px;
+  padding: 0;
 
   border: none;
-  border-radius: 6px;
+  background: none;
+  color: #9a9a9a;
 
-  background-color: white;
-  color: black;
-
-  font-size: 16px;
-  font-weight: 600;
-
-  white-space: nowrap;
   cursor: pointer;
+  transition: color 0.2s ease;
 }
 
 .profile-tab:hover {
-  background-color: #f2f2f2;
+  color: #333;
 }
 
 .profile-tab svg {
-  width: 20px;
-  height: 20px;
+  width: 26px;
+  height: 26px;
 
   stroke-width: 1.8;
   flex-shrink: 0;
+}
+
+/* the open tab: purple icon */
+.profile-tab.active {
+  color: var(--accent);
+}
+
+/* and a short purple line under it */
+.profile-tab.active::after {
+  content: "";
+
+  position: absolute;
+  left: 50%;
+  bottom: -1px;
+  transform: translateX(-50%);
+
+  width: 56px;
+  height: 3px;
+
+  border-radius: 3px 3px 0 0;
+  background-color: var(--accent);
 }
 
 
@@ -435,6 +443,17 @@
 
   flex-shrink: 0; 
 } 
+
+/* cards you can click to open the quest */
+.quest-card.is-clickable {
+  cursor: pointer;
+}
+
+/* outline when you tab to a card with the keyboard */
+.quest-card.is-clickable:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
 
 .quest-card-image {
   position: absolute; 

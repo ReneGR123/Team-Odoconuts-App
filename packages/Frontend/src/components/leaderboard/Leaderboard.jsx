@@ -1,7 +1,7 @@
 import "./Leaderboard.css";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Flag, Hourglass, PencilRuler, Star, Trophy } from "lucide-react";
+import { Flag, Hourglass, PencilRuler, Star } from "lucide-react";
 import { getLeaderboards } from "../../services/leaderboardService";
 import { getProfilePictureUrl } from "../../services/photoService";
 import { useAuth } from "../../services/authContext";
@@ -206,13 +206,8 @@ export function Leaderboard({ onClose }) {
             >
                 <div className="lb-header">
                     <div className="lb-heading">
-                        <span className="lb-trophy">
-                            <Trophy />
-                        </span>
-                        <div>
-                            <h2 id="lb-title">Hall of Fame</h2>
-                            <p>SLO's most legendary questers</p>
-                        </div>
+                        <h2 id="lb-title">Hall of Fame</h2>
+                        <p>SLO's most legendary questers</p>
                     </div>
 
                     <CloseButton label="Close leaderboard" onClick={onClose} />

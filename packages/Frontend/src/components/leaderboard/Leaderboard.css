@@ -38,38 +38,6 @@
   margin-bottom: 20px;
 }
 
-.lb-heading {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-/* purple trophy tile, tilted a little for some personality */
-.lb-trophy {
-  display: grid;
-  place-items: center;
-
-  width: 52px;
-  height: 52px;
-
-  border-radius: 16px;
-  background: var(--accent);
-  color: white;
-  box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 40%, transparent);
-
-  transform: rotate(-8deg);
-  transition: transform 0.3s ease;
-}
-
-.lb-heading:hover .lb-trophy {
-  transform: rotate(8deg) scale(1.05);
-}
-
-.lb-trophy svg {
-  width: 28px;
-  height: 28px;
-}
-
 .lb-heading h2 {
   margin: 0;
   font-size: 30px;
@@ -141,7 +109,7 @@
 
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 
   margin: 0;
   padding: 2px;
@@ -162,7 +130,7 @@
   gap: 12px;
 
   width: 100%;
-  padding: 10px 14px 10px 10px;
+  padding: 8px 14px 8px 10px;
 
   border: none;
   border-radius: 16px;
@@ -179,19 +147,6 @@
 .lb-row:hover {
   transform: translateY(-2px);
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
-}
-
-/* top three rows get a soft medal colored background */
-.lb-row.gold {
-  background: linear-gradient(100deg, #fff4cc, white 70%);
-}
-
-.lb-row.silver {
-  background: linear-gradient(100deg, #eceef3, white 70%);
-}
-
-.lb-row.bronze {
-  background: linear-gradient(100deg, #fbe7d8, white 70%);
 }
 
 /* your own row gets an outline in the app's purple */
@@ -235,11 +190,6 @@
 .lb-medal.bronze svg {
   color: #a8612e;
   fill: #e0a47a;
-}
-
-/* first place star twinkles once when the overlay opens */
-.lb-row.gold .lb-medal {
-  animation: lb-twinkle 0.8s ease 0.3s both;
 }
 
 .lb-rank {
@@ -343,24 +293,15 @@
   }
 }
 
-@keyframes lb-twinkle {
-  0% { transform: scale(1) rotate(0deg); }
-  40% { transform: scale(1.35) rotate(-15deg); }
-  70% { transform: scale(0.95) rotate(8deg); }
-  100% { transform: scale(1) rotate(0deg); }
-}
-
 /* people who turn off animations in their settings don't get any */
 @media (prefers-reduced-motion: reduce) {
   .lb-backdrop,
   .lb-modal,
-  .lb-list li,
-  .lb-row.gold .lb-medal {
+  .lb-list li {
     animation: none;
   }
 
   .lb-row,
-  .lb-trophy,
   .lb-medal svg {
     transition: none;
   }

@@ -7,7 +7,8 @@ import RatedSlap from "../../assets/Hand-Rated.svg";
 import { useNavigate } from "react-router-dom";
 
 
-function QuestCard({ quest, initiallyFavorited = false, onFavoriteChange, editable = false, onEdit, onDelete, showCreator = false, }) {
+// onOpen: called with the quest when someone clicks the card itself
+function QuestCard({ quest, initiallyFavorited = false, onFavoriteChange, editable = false, onEdit, onDelete, showCreator = false, onOpen, }) {
   const [isFavorited, setIsFavorited] = useState(initiallyFavorited);
   const navigate = useNavigate();
   const photoUrl = quest.photos?.length > 0 ? getQuestPhotoUrl(quest.photos[0].storagePath) : null;
@@ -25,7 +26,19 @@ function QuestCard({ quest, initiallyFavorited = false, onFavoriteChange, editab
   .filter(Boolean)
   .join(" "); 
 
-  async function handleFavoriteClick() {
+  // keyboard users can open the card with Enter or Space too
+  function handleCardKeyDown(event) {
+    if (event.target !== event.currentTarget) return;
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      onOpen(quest);
+    }
+  }
+
+  async function handleFavoriteClick(event) {
+    // don't also open the quest when tapping the heart
+    event.stopPropagation();
+
     try {
       if (isFavorited) {
 	 await unfavoriteQuest(quest.id); 
@@ -42,7 +55,13 @@ function QuestCard({ quest, initiallyFavorited = false, onFavoriteChange, editab
   }
 
   return (
-    <article className="quest-card">
+    <article
+      className={`quest-card ${onOpen ? "is-clickable" : ""}`}
+      onClick={onOpen ? () => onOpen(quest) : undefined}
+      onKeyDown={onOpen ? handleCardKeyDown : undefined}
+      tabIndex={onOpen ? 0 : undefined}
+      aria-label={onOpen ? `Open ${quest.title}` : undefined}
+    >
 	  {/* quest image */}
        {photoUrl && (
 	  <img 
@@ -60,7 +79,7 @@ function QuestCard({ quest, initiallyFavorited = false, onFavoriteChange, editab
 
       {/* quest information */}
       {editable && (
-	  <button type="button" className="edit-quest-button" aria-label="Edit quest" onClick={() => onEdit?.(quest)}> 
+	  <button type="button" className="edit-quest-button" aria-label="Edit quest" onClick={(event) => { event.stopPropagation(); onEdit?.(quest); }}> 
 	      <Pencil />
 	  </button>
       )}
@@ -70,7 +89,10 @@ function QuestCard({ quest, initiallyFavorited = false, onFavoriteChange, editab
 	    type="button"
 	    className="delete-quest-button"
 	    aria-label="delete quest"
-	    onClick={() => onDelete?.(quest)}
+	    onClick={(event) => {
+	      event.stopPropagation();
+	      onDelete?.(quest);
+	    }}
 	 >
 	   <Trash2 /> 
 	 </button> 
@@ -87,7 +109,10 @@ function QuestCard({ quest, initiallyFavorited = false, onFavoriteChange, editab
 	        <button
 	      	  type="button"
 	          className="quest-card-creator-link"
-	      	  onClick={() => navigate(`/profile/${quest.creator.id}`)}
+	      	  onClick={(event) => {
+	      	    event.stopPropagation();
+	      	    navigate(`/profile/${quest.creator.id}`);
+	      	  }}
 	        >
 	      	  {quest.creator.username}
 	       </button>
